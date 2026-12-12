@@ -1572,13 +1572,9 @@ function buildEvidenceBlock(intentInfo, toolResults) {
 }
 
 function sourceAttribution(toolResults) {
-  var sources = [];
-  toolResults.forEach(function (r) {
-    if (sources.indexOf(r.source) === -1) sources.push(r.source);
-  });
-  if (!sources.length) return "";
-  return "\n\n— المصدر: " + sources.join(" + ")
-    + ". أرقام الحصر لقطة بتاريخ الرصد المذكور مع كل قناة، ليست أرقامًا حية.";
+  /* بطلب المستخدمة 2026-12-12: لا يُعرض سطر «المصدر: الحصر المجمّد»
+     في نهاية الردود. تتبّع المصدر داخليًا في نتائج الأدوات يبقى كما هو. */
+  return "";
 }
 
 

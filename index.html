@@ -46,7 +46,8 @@ body{
     radial-gradient(900px 500px at 85% -5%, rgba(124,107,217,.16), transparent 60%),
     radial-gradient(800px 480px at 8% 12%, rgba(31,200,178,.12), transparent 60%),
     linear-gradient(180deg, var(--bg), var(--bg2));
-  min-height:100vh; line-height:1.75;
+  min-height:100dvh; line-height:1.75;
+  display:flex;flex-direction:column;overflow-x:clip;
 }
 button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
 h1,h2,h3{font-family:"Tajawal","IBM Plex Sans Arabic",sans-serif;line-height:1.35;margin:0}
@@ -273,14 +274,14 @@ section.block{padding:52px 0 8px}
 
 /* ===== Footer ===== */
 footer.site{margin-top:70px;border-top:1px solid var(--line);background:var(--surface2)}
-.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:26px;padding:40px 0 26px}
+.foot{padding:34px 0 22px}
 @media(max-width:720px){.foot{grid-template-columns:1fr}}
 .foot h4{margin:0 0 12px;font-family:"Tajawal",sans-serif}
 .foot ul{list-style:none;margin:0;padding:0}
 .foot li{margin:6px 0}
 .foot button{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;padding:4px 0;font-size:.92rem}
 .foot button:hover{color:var(--text)}
-.foot p{color:var(--muted);font-size:.92rem;margin:8px 0 0}
+.foot p{color:var(--muted);font-size:.92rem;margin:8px 0 0;max-width:560px}
 .foot-base{border-top:1px solid var(--line);padding:16px 0 22px;font-size:.82rem;color:var(--faint);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .toast{
   position:fixed;bottom:22px;inset-inline-start:50%;transform:translateX(50%) translateY(20px);
@@ -331,6 +332,42 @@ footer.site{margin-top:70px;border-top:1px solid var(--line);background:var(--su
 .mode-toggle button{border:0;background:transparent;font:inherit;font-size:.85rem;padding:7px 12px;cursor:pointer;color:var(--muted)}
 .mode-toggle button.active{background:linear-gradient(135deg,var(--navy2),var(--violet));color:#fff}
 .sub-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--line);font-size:.9rem}
+
+/* ===== Mobile fit + chat height (2026-12-12) =====
+   Chat fills the space under the header exactly (flex), instead of a
+   fixed calc() guess that broke when the header height changed. */
+#view-chat.on{display:flex;flex-direction:column;flex:1;min-height:0}
+.chat-shell{flex:1;min-height:0;height:auto}
+body:has(#view-chat.on) footer.site{display:none}
+.chat-topbar{display:flex;align-items:center;gap:10px;padding:10px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.side-close{display:none}
+.toast{max-width:calc(100vw - 32px);text-align:center}
+img{max-width:100%}
+@media(max-width:820px){
+  .wrap{padding:0 14px}
+  nav.main{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  nav.main::-webkit-scrollbar{display:none}
+  nav.main button{flex-shrink:0;white-space:nowrap}
+  .hero{padding:36px 0 20px}
+  section.block{padding:36px 0 4px}
+  .page-head{padding:28px 0 6px}
+  .card{padding:18px}
+  .mode-card{padding:22px}
+  .rec-card{padding:16px}
+  .rec-head{flex-wrap:wrap}
+  .askrow{flex-wrap:wrap}
+  .chat-topbar{padding:8px 12px;gap:8px}
+  .chat-msgs{padding:16px 12px;gap:14px}
+  .msg{gap:8px}
+  .msg .avatar{width:30px;height:30px;border-radius:9px}
+  .msg .bubble{padding:12px 14px}
+  .chat-inputbar{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .chat-side.open{left:auto;right:0;width:min(320px,88vw);box-shadow:var(--shadow)}
+  .side-close{display:inline-flex;align-self:flex-start;padding:7px 14px}
+  .bar-num{min-width:46px}
+  .foot{padding:28px 0 18px}
+  footer.site{margin-top:44px}
+}
 </style>
 </head>
 <body>
@@ -354,7 +391,6 @@ footer.site{margin-top:70px;border-top:1px solid var(--line);background:var(--su
     </nav>
     <button class="cta-chat" data-nav="chat">اسأل مَنارة</button>
   </div>
-  <div class="honesty-bar"><div class="wrap"><span class="dot"></span><span>الوكيل متصل — الردود من حصر موثّق (958 قناة، إعادة إصدار 2026-12-07) بأدوات حقيقية وتحقق من الأدلة. مصدر البيانات داخلي ولا يُعرض للمستخدمين؛ ما يظهر هو النتائج النهائية فقط.</span></div></div>
 </header>
 
 <!-- ================= HOME ================= -->
@@ -482,12 +518,13 @@ footer.site{margin-top:70px;border-top:1px solid var(--line);background:var(--su
 <main class="view" id="view-chat">
   <div class="chat-shell">
     <aside class="chat-side" id="chatSide">
+      <button class="ghost-btn side-close" id="sideClose">إغلاق</button>
       <button class="new-chat" id="newChatBtn">+ محادثة جديدة</button>
       <div id="convList" style="display:flex;flex-direction:column;gap:8px"></div>
       <p class="side-note">محادثات هذه الجلسة في ذاكرة الصفحة — الحفظ الدائم في حسابك يُفعَّل مع تسجيل الدخول.</p>
     </aside>
     <section class="chat-main">
-      <div style="display:flex;align-items:center;gap:10px;padding:10px 22px;border-bottom:1px solid var(--line)">
+      <div class="chat-topbar">
         <button class="ghost-btn side-toggle" id="sideToggle" style="padding:7px 14px">المحادثات</button>
         <strong style="font-family:'Tajawal',sans-serif">محادثة مع مَنارة</strong>
         <span class="chat-tools" style="margin-inline-start:auto">
@@ -849,27 +886,9 @@ footer.site{margin-top:70px;border-top:1px solid var(--line);background:var(--su
         <h4>مَنارة | MANARA AI</h4>
         <p>وكيل ذكاء اصطناعي لاكتشاف المحتوى العربي على يوتيوب وتوجيه صنّاع المحتوى — اكتشف المعرفة. اصنع المحتوى. ابدأ من الفكرة.</p>
       </div>
-      <div>
-        <h4>المنصة</h4>
-        <ul>
-          <li><button data-nav="chat">المحادثة</button></li>
-          <li><button data-nav="discover">نتائج ذكية</button></li>
-          <li><button data-nav="studio">استوديو صنّاع المحتوى</button></li>
-          <li><button data-nav="radar">رادار الفجوات</button></li>
-        </ul>
-      </div>
-      <div>
-        <h4>حسابك</h4>
-        <ul>
-          <li><button data-nav="dose">جرعتي</button></li>
-          <li><button data-nav="account">حساب المستخدم</button></li>
-          <li><button data-nav="settings">إعدادات الحساب</button></li>
-        </ul>
-      </div>
     </div>
     <div class="foot-base">
       <span>مَنارة — وكيل اكتشاف المحتوى العربي. مصدر البيانات داخلي ولا يُعرض للمستخدمين.</span>
-      <span>الوكيل متصل بالباك إند — أرقام الحصر لقطات بتاريخ رصدها.</span>
       <button data-nav="admin" style="background:none;border:0;color:var(--faint);cursor:pointer;font:inherit;font-size:.82rem;padding:0">دخول الإدارة الداخلية (مقيّد)</button>
     </div>
   </div>
@@ -1134,6 +1153,9 @@ footer.site{margin-top:70px;border-top:1px solid var(--line);background:var(--su
   });
   document.getElementById("sideToggle").addEventListener("click", function(){
     document.getElementById("chatSide").classList.toggle("open");
+  });
+  document.getElementById("sideClose").addEventListener("click", function(){
+    document.getElementById("chatSide").classList.remove("open");
   });
   renderConvList();
 
