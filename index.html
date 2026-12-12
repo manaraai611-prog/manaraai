@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>منارة — وكيل اكتشاف المحتوى العربي</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- اختيار الدور أولًا (قرار الدكتور 2026-12-07): مستفيد/متعلم أو صانع محتوى -->
+<div id="roleGate" class="role-gate">
+  <div class="role-inner">
+    <div class="role-logo"><img src="logo.png" alt="منارة — manara"></div>
+    <h1>منارة</h1>
+    <p class="tagline">وكيل اكتشاف المحتوى العربي على يوتيوب — من الحصر اليدوي، مش من الويب.</p>
+    <p class="role-q">أنت داخل بصفتك إيه؟ <span class="role-hint">تقدر تغيّر الدور في أي وقت من الترويسة.</span></p>
+    <div class="role-cards">
+      <button id="roleLearner" class="role-card" type="button">
+        <span class="role-ic">🎓</span>
+        <span class="role-t">مستفيد / متعلم</span>
+        <span class="role-d">اكتشاف مبرر للقنوات، مسارات تعلم متدرجة، الكنوز المخفية، وجرعة يومية.</span>
+      </button>
+      <button id="roleCreator" class="role-card" type="button">
+        <span class="role-ic">🎬</span>
+        <span class="role-t">صانع محتوى / عايز أبدأ</span>
+        <span class="role-d">اختار مجالك: تحليل فجواته، إزاي تبدأ تصنع المحتوى، ومحاكاة إطلاق أمام مجلس الوكلاء.</span>
+      </button>
+    </div>
+    <p class="source">البيانات: حصر مجمّد — 958 قناة أساسية، إعادة إصدار 2026-12-07. الأرقام لقطة بتاريخ الرصد، مش أرقام حية.</p>
+  </div>
+</div>
+
+<!-- المحادثة هي الواجهة الأولى (على شكل لقطة الشاشة المرجعية) -->
+<header class="chatbar">
+  <span class="logo-chip"><img src="logo.png" alt="منارة"></span>
+  <h1>الوكيل الذكي <span class="brand">— منارة</span></h1>
+  <span id="roleBadge" class="role-badge" hidden></span>
+  <button id="switchRole" class="btn ghost" type="button">تغيير الدور</button>
+  <select id="modelSel" aria-label="اختيار النموذج">
+    <option value="gemini">Gemini</option>
+    <option value="groq">Groq</option>
+    <option value="grok">Grok</option>
+  </select>
+  <label class="grok-review" title="مراجعة اختيارية من Grok — تعمل فقط لو مفتاحه مضبوط في الخادم">
+    <input id="grokReview" type="checkbox"> مراجعة Grok
+  </label>
+</header>
+
+<div id="chatView" class="chat-view">
+  <div id="chatMessages" class="chat-messages" aria-live="polite">
+    <div class="msg assistant">أهلاً بيك! أنا منارة، وكيل اكتشاف المحتوى العربي. اسألني عن قناة، أو تخصص، أو مسار تعلم، أو الكنوز المخفية.</div>
+  </div>
+  <form id="chatForm" class="chat-input">
+    <input id="chatInput" type="text" placeholder="اكتب رسالتك هنا…" autocomplete="off" aria-label="رسالتك">
+    <button id="chatSend" class="btn send" type="submit">إرسال</button>
+  </form>
+  <p class="chat-note">الأرقام من الحصر المجمّد (958 قناة، إعادة إصدار 2026-12-07) — لقطة بتاريخ الرصد، مش أرقام حية. لو مفتاح النموذج المختار مش مضبوط في إعدادات Vercel، الإجابة بتيجي من الحصر وحده. <button id="goCreator" class="linklike" type="button">وضع الصانع 🎬</button></p>
+
+  <section class="card telegram-card" aria-label="جرعات Telegram">
+    <h3>📩 جرعاتك على Telegram</h3>
+    <p class="note" id="tgStatus">اربط حسابك عشان توصلك جرعة معرفية وإشعارات فيديوهات جديدة — البوت مش هيقدر يبدأ محادثة، لازم تضغط Start بنفسك.</p>
+    <div class="filters">
+      <button id="tgLink" class="btn" type="button">اربط Telegram</button>
+      <button id="tgTest" class="btn ghost-dark" type="button">رسالة اختبار</button>
+      <button id="tgUnlink" class="btn ghost-dark" type="button">فك الربط</button>
+    </div>
+    <form id="subForm" class="sub-form">
+      <input id="subInterest" type="text" placeholder="موضوع الاهتمام (مثال: اقتصاد للشباب)" aria-label="موضوع الاهتمام">
+      <select id="subFreq" aria-label="التكرار">
+        <option value="daily">يومي</option>
+        <option value="weekly">أسبوعي (الجمعة)</option>
+        <option value="days">أيام محددة</option>
+      </select>
+      <label>الساعة <input id="subHour" type="number" min="0" max="23" value="9" aria-label="ساعة الإرسال"></label>
+      <span id="subDays" class="sub-days" hidden>
+        <label><input type="checkbox" value="0"> أحد</label>
+        <label><input type="checkbox" value="1"> اثنين</label>
+        <label><input type="checkbox" value="2"> ثلاثاء</label>
+        <label><input type="checkbox" value="3"> أربعاء</label>
+        <label><input type="checkbox" value="4"> خميس</label>
+        <label><input type="checkbox" value="5"> جمعة</label>
+        <label><input type="checkbox" value="6"> سبت</label>
+      </span>
+      <label>هدوء من <input id="subQuietStart" type="number" min="0" max="23" placeholder="23" aria-label="بداية ساعات الهدوء"></label>
+      <label>إلى <input id="subQuietEnd" type="number" min="0" max="23" placeholder="7" aria-label="نهاية ساعات الهدوء"></label>
+      <label><input id="subWeeklySummary" type="checkbox"> ملخص أسبوعي</label>
+      <button class="btn" type="submit">إنشاء اشتراك</button>
+    </form>
+    <p class="note">التوقيت Africa/Cairo افتراضيًا. الإرسال من الخادم بجدولة حقيقية — مش محتاج تفضل فاتح الموقع.</p>
+    <div id="subList"></div>
+  </section>
+</div>
+
+<!-- وضع الصانع (قرار الدكتور 2026-12-07): يختار المجال → فجواته → مساعدة البدء → محاكاة المجلس -->
+<div id="creatorView" hidden>
+  <div class="creator-head">
+    <h2>🎬 وضع الصانع — استوديو صناعة المحتوى</h2>
+    <p class="source">اختار المجال اللي عايز تشتغل فيه — هيطلع لك تحليل فجواته من الحصر، وإزاي تبدأ تصنع المحتوى فيه، ومحاكاة إطلاق أمام مجلس الوكلاء. كل الأرقام من الحصر المجمّد (958 قناة) بس.</p>
+    <div class="filters">
+      <button id="creatorChat" class="btn" type="button">💬 رجوع للمحادثة</button>
+      <button id="creatorSwitch" class="btn ghost-dark" type="button">🔄 تغيير الدور</button>
+    </div>
+  </div>
+  <main>
+    <section class="card">
+      <h3>1. اختار المجال اللي عايز تشتغل فيه</h3>
+      <div id="fieldGrid" class="field-grid"></div>
+    </section>
+    <div id="creatorOut"><p class="note">اختار مجال من الشبكة أعلاه عشان يظهر تحليل فجواته وخطوات البدء فيه.</p></div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
