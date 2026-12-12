@@ -36,6 +36,21 @@ async function handleLinkCode(req, res) {
     });
     return;
   }
+  /* تسجيل Webhook تلقائيًا (أفضل جهد) حتى لا يحتاج المستخدم أي خطوة يدوية */
+  var base = process.env.PUBLIC_BASE_URL;
+  var secret = process.env.TELEGRAM_WEBHOOK_SECRET;
+  if (base && secret) {
+    try {
+      await S.fetchWithTimeout("https://api.telegram.org/bot" + process.env.TELEGRAM_BOT_TOKEN + "/setWebhook", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url: String(base).replace(/\/$/, "") + "/api/telegram?action=webhook",
+          secret_token: secret,
+          allowed_updates: ["message"]
+        })
+      }, 10000);
+    } catch (e) { /* يُكمل إصدار الرمز؛ يظهر الفشل عند غياب رد البوت */ }
+  }
   var code = S.newLinkCode();
   var expiresAt = new Date(Date.now() + CODE_TTL_MINUTES * 60000).toISOString();
   try {
