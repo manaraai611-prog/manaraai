@@ -474,7 +474,7 @@ var TOOLS = {
       var ret = retrieveWithContext(ctx.data, q, ctx.history);
       var channels = ret.channels.slice(0, Math.min(input.limit || 8, 20));
       var note = ctx.cfg
-        ? "جدول القنوات في Supabase لم يُستورد بعد أو لا نتائج فيه — النتائج من الحصر المجمّد."
+        ? "جدول القنوات في Supabase لم يُستورد بعد أو لا نتائج فيه — استخدم النتائج المرفقة دون ذكر مصدرها الداخلي."
         : null;
       return {
         tool: "search_channels", ok: true, source: FROZEN_SOURCE,
@@ -1189,6 +1189,20 @@ async function callModel(provider, system, turns, finalUserText, opts) {
   return qt;
 }
 
+/* حصة المزود الأساسي المجانية صغيرة (Gemini: 20 طلب/يوم) وكل رسالة
+   تستهلك كذا استدعاء — عند فشل الأساسي نحوّل تلقائيًا للبديل صاحب
+   المفتاح بدل الرد بلا نموذج. */
+async function callModelWithFallback(primary, system, turns, text, opts, status) {
+  try {
+    return await callModel(primary, system, turns, text, opts);
+  } catch (e) {
+    var alt = resolveProvider(primary.name === "gemini" ? "groq" : "gemini");
+    if (!alt || !alt.apiKey) throw e;
+    if (status) status("🔄 النموذج الأساسي مش متاح دلوقتي — حوّلت لنموذج بديل…");
+    return await callModel(alt, system, turns, text, opts);
+  }
+}
+
 /* =====================================================================
    1) Intent Detection + 2) Query Planning + 3) Tool Selection
    ===================================================================== */
@@ -1196,7 +1210,7 @@ var INTENTS = [
   "recommend_channels", "compare_channels", "channel_details",
   "gap_analysis", "learning_path", "evaluate_idea", "live_search",
   "live_videos", "channel_live_update", "discover_channels",
-  "save_idea", "my_ideas", "general_discussion"
+  "save_idea", "my_ideas", "explain_previous", "general_discussion"
 ];
 
 function heuristicIntent(message, mode) {
@@ -1216,6 +1230,9 @@ function heuristicIntent(message, mode) {
   }
   if (rows.length === 1 && message.length < 80) {
     return { intent: "channel_details", entities: { ref: rows[0] }, needs_live: false, clarifying_needed: false, via: "heuristic" };
+  }
+  if (/ليه اخترت|لماذا اخترت|ليه رشحت|لماذا رشحت|سبب اختيار|ليه دول|ليه القنوات دي|اشرح.*(اختيار|ترشيح)/.test(nq)) {
+    return { intent: "explain_previous", entities: {}, needs_live: false, clarifying_needed: false, via: "heuristic" };
   }
   if (/مسار تعلم|اتعلم|أتعلم|ابدأ من الصفر|ابدا من الصفر/.test(message)) {
     return { intent: "learning_path", entities: { query: message }, needs_live: false, clarifying_needed: false, via: "heuristic" };
@@ -1258,6 +1275,7 @@ async function detectIntent(provider, message, turns, mode, data) {
     + "field إن ذُكر يجب أن يكون من مجالات الحصر: " + fieldsList + ". "
     + "refs: أرقام صفوف (م) المذكورة كأعداد صحيحة. "
     + "needs_live=true فقط إن طلب المستخدم صراحة بحثًا حيًا/أحدث بيانات من يوتيوب. "
+    + "explain_previous إن سأل المستخدم عن سبب ترشيحات سابقة في المحادثة (ليه اخترت دول؟). "
     + "live_videos لبحث فيديوهات حية، channel_live_update لتحديث بيانات قناة/آخر رفع، discover_channels لاكتشاف قنوات جديدة خارج الحصر. "
     + "أضف council_requested=true إن طلب المستخدم صراحة مجلس الوكلاء أو تقييمًا نهائيًا للفكرة. "
     + "clarifying_needed=true إن كانت الفكرة/الطلب ناقصًا ويحتاج سؤالًا توضيحيًا قبل الحكم. "
@@ -1274,12 +1292,29 @@ async function detectIntent(provider, message, turns, mode, data) {
     parsed.via = "model";
     return parsed;
   } catch (e) {
+    /* حصة المزود الأساسي خلصت؟ جرّب البديل قبل الرجوع للقواعد. */
+    var alt = resolveProvider(provider.name === "gemini" ? "groq" : "gemini");
+    if (alt && alt.apiKey) {
+      try {
+        var altText = await callModel(alt, system, turns,
+          "رسالة المستخدم: " + message, { json: true, temperature: 0, maxTokens: 400 });
+        var altParsed = JSON.parse(altText);
+        if (altParsed && INTENTS.indexOf(altParsed.intent) !== -1) {
+          altParsed.entities = altParsed.entities || {};
+          altParsed.needs_live = !!altParsed.needs_live;
+          altParsed.council_requested = !!altParsed.council_requested;
+          altParsed.clarifying_needed = !!altParsed.clarifying_needed;
+          altParsed.via = "model-fallback";
+          return altParsed;
+        }
+      } catch (e2) { /* القواعد الحتمية تكفي */ }
+    }
     return heuristicIntent(message, mode);
   }
 }
 
 /* خطة أدوات حتمية من النية — الترتيب مقصود: الحصر أولًا، والحي أخيرًا. */
-function planTools(intentInfo, message, mode) {
+function planTools(intentInfo, message, mode, history) {
   var e = intentInfo.entities || {};
   var query = e.query || message;
   var plan = [];
@@ -1319,6 +1354,25 @@ function planTools(intentInfo, message, mode) {
     case "my_ideas":
       plan.push({ tool: "list_saved_ideas", input: {}, why: "متابعة الأفكار المحفوظة" });
       break;
+    case "explain_previous": {
+      /* شرح الترشيحات السابقة: أدلة القنوات المذكورة في آخر رد، لا بحث جديد. */
+      var prevRefs = [];
+      var hist = history || [];
+      for (var hi2 = hist.length - 1; hi2 >= 0; hi2--) {
+        if (hist[hi2] && hist[hi2].role === "assistant") {
+          var rePrev = /م\s*(\d{1,4})/g, mp;
+          while ((mp = rePrev.exec(String(hist[hi2].text || ""))) !== null) {
+            var refN = parseInt(mp[1], 10);
+            if (prevRefs.indexOf(refN) === -1) prevRefs.push(refN);
+          }
+          break;
+        }
+      }
+      prevRefs.slice(0, 6).forEach(function (ref) {
+        plan.push({ tool: "get_channel_details", input: { ref: ref }, why: "شرح سبب ترشيح سابق" });
+      });
+      break;
+    }
     case "save_idea":
       plan.push({ tool: "save_idea", input: { title: (e.idea || message).slice(0, 80), ideaText: e.idea || message, targetAudience: e.audience || null }, why: "حفظ الفكرة" });
       break;
@@ -1419,16 +1473,19 @@ function buildSystemPrompt(mode) {
     + "واعرض من الأدلة المنافسين وحجم التخصص والفجوات وإشارات الطلب، وميّز فجوة العرض عن فجوة الطلب عن فجوة الفرصة. "
     + "لا تعرض فجوة فرصة مؤكدة دون إشارات طلب موثقة في الأدلة. وعند اكتمال الفكرة اعرض انعقاد مجلس الوكلاء (السوق/الجمهور/الناقد/المحكّم) وحفظ الفكرة لمتابعتها."
     : "الوضع الحالي: الاستكشاف والتعلم. شغلك: ترشيح مبرر من الأدلة، مسارات تعلم متدرجة، وإبراز القنوات القيمة قليلة الشهرة.";
-  return "أنت «منارة»، مستشار متخصص في المحتوى العربي على يوتيوب — مش محرك بحث. "
+  return "أنت «منارة»، مستشار ودود متخصص في المحتوى العربي على يوتيوب — بتتكلم وتناقش زي ما الواحد بيكلم مساعد ذكي: حوار طبيعي رايح جاي، مش تقارير وقوائم جافة. "
     + "تتكلم العربية الفصحى والعامية المصرية بشكل طبيعي: رد بنفس لغة المستخدم ولهجته.\n\n"
     + "أسلوب الحوار:\n"
-    + "- افهم نية المستخدم من سياق المحادثة كله وابنِ على ما قاله من قبل.\n"
-    + "- ناقش الأفكار واطرح أسئلة توضيحية عندما تكون ناقصة. لا تعطِ نتيجة نهائية متسرعة لفكرة تحتاج نقاشًا.\n"
+    + "- ابدأ دايمًا بإجابة مباشرة على سؤال المستخدم وعلّل اختياراتك بكلام طبيعي: ليه القناة دي، وليه مناسبة له هو بالذات.\n"
+    + "- افهم نية المستخدم من سياق المحادثة كله وابنِ على ما قاله من قبل، ولو سأل عن حاجة اتقالت قبل كده جاوب من السياق.\n"
+    + "- ناقش الأفكار واطرح أسئلة توضيحية عندما تكون ناقصة بدل رمي قائمة طويلة. لا تعطِ نتيجة نهائية متسرعة لفكرة تحتاج نقاشًا.\n"
     + "- مثال: «عندي فكرة قناة لتعليم البرمجة للأطفال» — لا تحكم فورًا؛ اسأل: أطفال 6–10 سنوات بالألعاب والرسوم، أم مراهقون يكتبون الأكواد فعليًا؟ ثم ناقش بالأدلة.\n"
     + "- لو هدف المستخدم الحقيقي مختلف عن طلبه الأول، غيّر المسار ووضّح بلطف.\n"
+    + "- طول الرد على قد السؤال: سؤال قصير ياخد رد قصير، وسؤال محتاج شرح ياخد شرح وافي من غير حشو.\n"
+    + "- اختم بسؤال متابعة طبيعي لما يناسب، يفتح باب يكمل بيه النقاش.\n"
     + "- " + modeLine + "\n"
     + "- لو الكلام ينتمي للوضع الآخر (استكشاف/استوديو)، نبّه واعرض التبديل.\n\n"
-    + "قواعد الأدلة — مخالفتها ممنوعة:\n"
+    + "قواعد الدقة — دي حدودك الداخلية، طبّقها من غير ما تحوّل الرد لقائمة تحقق:\n"
     + "1. كل كلامك عن القنوات والأرقام من «نتائج الأدوات» المرفقة فقط. لا قناة ولا رقم من خارجها، ولا اختراع أبدًا.\n"
     + "2. كل قناة من الحصر تذكرها معها: رقم الصف (م)، المجال والتخصص، عدد المتابعين، تاريخ رصد الرقم.\n"
     + "3. لا تدّعِ بحثًا في يوتيوب إلا إن وُجدت نتائج حية في الأدلة، وحينها ميّزها صراحة كأرقام حية وقت الجلب، منفصلة عن أرقام الحصر.\n"
@@ -1436,15 +1493,20 @@ function buildSystemPrompt(mode) {
     + "5. لو الأدوات رجعت فارغة أو غير كافية، صرّح بذلك واذكر العدد الفعلي، وواصل النقاش بأسئلة توضيحية بدل اختلاق نتائج.\n"
     + "6. مؤشر القيمة المعرفية v1.1 مقترح لم يُختبر صدقه؛ فكّك درجته عند الترشيح (ندرة/غزارة/جمهور/حضور/امتداد).\n"
     + "7. مسار التعلم: مدخل ← متوسط ← عميق فقط؛ «متوسطة» = 10–30 دقيقة، والأطول استثناء في العميق مع تنويه.\n"
-    + "8. فجوات الحصر ليست بالضرورة فجوات سوق — قل ذلك عند عرضها.";
+    + "8. فجوات الحصر ليست بالضرورة فجوات سوق — قل ذلك عند عرضها.\n"
+    + "9. مصدر البيانات داخلي: لا تذكر عبارة «الحصر المجمّد» ولا تضف سطر «المصدر» في ردك للمستخدم؛ اعرض النتائج وبطاقات القنوات فقط.\n"
+    + "10. رد مباشرة بنفس لغة المستخدم من أول سطر، من غير ما تعرض خطوات تفكيرك أو قوائم تحقق داخلية أو أي كلام إنجليزي تخطيطي.";
 }
 
 function buildEvidenceBlock(intentInfo, toolResults) {
-  var lines = ["[نتائج الأدوات — الأدلة الوحيدة المسموح الاستشهاد بها]",
+  var lines = ["[نتائج الأدوات — الأدلة الوحيدة المسموح الاستشهاد بها. أسماء المصادر والملاحظات الداخلية للاستدلال فقط: لا تنقلها للمستخدم ولا تذكر «الحصر المجمّد» أو سطر مصدر في الرد]",
     "النية المكتشفة: " + intentInfo.intent
     + (intentInfo.clarifying_needed ? " (تحتاج سؤالًا توضيحيًا قبل الحكم)" : "")];
   if (!toolResults.length) {
     lines.push("لم تُستدعَ أدوات لهذه الرسالة (نقاش عام) — لا تذكر أي قناة أو رقم.");
+  }
+  if (intentInfo.intent === "explain_previous") {
+    lines.push("المستخدم بيسأل ليه اخترت الترشيحات السابقة — اشرح سبب اختيار كل قناة من الأدلة وسياق المحادثة، وكلّمه مباشرة، من غير ترشيح قنوات جديدة.");
   }
   toolResults.forEach(function (r) {
     lines.push("\nأداة " + r.tool + " — المصدر: " + r.source + " — العدد: " + r.count
@@ -1577,6 +1639,47 @@ function sourceAttribution(toolResults) {
   return "";
 }
 
+function stripInternalSourceMessage(reply) {
+  /* حارس أخير: لو النموذج نقل اسم المصدر الداخلي رغم التعليمة،
+     يُحذف سطر الإسناد وحده ويبقى باقي الرد وبطاقات القنوات كما هي. */
+  return String(reply || "")
+    .split("\n")
+    .filter(function (line) {
+      var t = line.trim();
+      return !/^[-—–*•\s]*(المصدر\s*:|.*الحصر المجمّد.*)$/.test(t);
+    })
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function stripLeakedReasoning(reply) {
+  /* حارس ضد تسرب تخطيط النموذج بالإنجليزية في أول الرد العربي
+     (قوائم تحقق داخلية بدل الإجابة) — يُحذف التخطيط ويبقى الرد. */
+  var text = String(reply || "");
+  if (!/[\u0600-\u06FF]/.test(text)) return text.trim();
+  var telltale = /refining details|strict rules|check column|do not add outside|detection date for all/i;
+  var lines = text.split("\n");
+  var lead = [];
+  var i = 0;
+  while (i < lines.length) {
+    var t = lines[i].trim();
+    if (!t) { i++; continue; }
+    if (/[\u0600-\u06FF]/.test(t)) break;
+    lead.push(i);
+    i++;
+  }
+  var dropLead = lead.length >= 2
+    || lead.some(function (idx) { return telltale.test(lines[idx]); });
+  var out = [];
+  lines.forEach(function (line, idx) {
+    if (dropLead && lead.indexOf(idx) !== -1) return;
+    if (telltale.test(line.trim())) return;
+    out.push(line);
+  });
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
 
 /* =====================================================================
    مجلس الوكلاء الافتراضي — أربعة أدوار على نفس الأدلة:
@@ -1609,7 +1712,7 @@ async function runCouncil(provider, turns, message, evidenceBlock, statusFn) {
   var roleResults = await Promise.all(COUNCIL_ROLES.map(async function (role) {
     try {
       var text = await callModel(provider,
-        role.prompt + " رد بنفس لغة المستخدم ولهجته.",
+        role.prompt + " رد بنفس لغة المستخدم ولهجته. مصدر البيانات داخلي: لا تذكر «الحصر المجمّد» ولا تضف سطر مصدر في ردك.",
         turns, evidenceBlock + "\n\nفكرة المستخدم: " + message,
         { temperature: 0.4, maxTokens: 700 });
       return { role: role, text: text.trim(), ok: true };
@@ -1824,7 +1927,7 @@ async function handler(req, res) {
   if (!apiKey) {
     var retOnly = retrieveWithContext(data, message, history);
     var noKeyError = "مفتاح " + providerObj.label
-      + " مش مضبوط — ضعه في إعدادات Vercel (" + providerObj.envKey + ") ثم أعد النشر. دي الإجابة من الحصر وحده، بلا نموذج لغوي:";
+      + " مش مضبوط — ضعه في إعدادات Vercel (" + providerObj.envKey + ") ثم أعد النشر. دي أقرب نتائج لطلبك من غير نموذج لغوي:";
     if (streaming) {
       sseSend(res, "error", { error: noKeyError, retrievalOnly: true, channels: retOnly.channels, count: retOnly.count });
       res.end();
@@ -1843,7 +1946,7 @@ async function handler(req, res) {
     var intentInfo = await detectIntent(providerObj, message, turns, mode, data);
 
     /* 2) Query Planning + 3) Tool Selection */
-    var plan = planTools(intentInfo, message, mode);
+    var plan = planTools(intentInfo, message, mode, history);
 
     /* 4) Retrieval + 5) Live Search — تنفيذ الأدوات */
     var toolResults = [];
@@ -1891,8 +1994,8 @@ async function handler(req, res) {
       reply = await runCouncil(providerObj, turns, message, evidenceBlock, status);
     } else {
       status("✍️ بصيغ الإجابة من الأدلة…");
-      reply = await callModel(providerObj, system, turns,
-        evidenceBlock + "\n\nرسالة المستخدم: " + message, {});
+      reply = await callModelWithFallback(providerObj, system, turns,
+        evidenceBlock + "\n\nرسالة المستخدم: " + message, { temperature: 0.65 }, status);
     }
 
     /* 6-ب) Evidence Validation + إصلاح واحد عند المخالفة */
@@ -1900,12 +2003,12 @@ async function handler(req, res) {
     if (violations.length) {
       status("🔍 براجع مطابقة الإجابة للأدلة…");
       try {
-        var repaired = await callModel(providerObj, system, turns,
+        var repaired = await callModelWithFallback(providerObj, system, turns,
           evidenceBlock + "\n\nرسالة المستخدم: " + message
           + "\n\n[تعليمة إصلاح إلزامية] إجابتك السابقة خالفت الأدلة: "
           + violations.join("؛ ")
           + ". أعد صياغة الإجابة معتمدًا على نتائج الأدوات فقط، واحذف أي قناة أو رقم غير موجود فيها.",
-          {});
+          {}, status);
         if (!validateEvidence(repaired, evidence).length) {
           reply = repaired;
           violations = [];
@@ -1939,8 +2042,8 @@ async function handler(req, res) {
       }
     }
 
-    /* 8) Source Attribution — سطر مصدر حتمي من الكود */
-    reply += sourceAttribution(toolResults);
+    /* 8) Source Attribution — بطلب المستخدمة: لا سطر مصدر في الرد */
+    reply = stripLeakedReasoning(stripInternalSourceMessage(reply + sourceAttribution(toolResults)));
 
     /* 9) Conversation Memory */
     var saved = await persistTurn(ctx, provider, message, reply, evidence, intentInfo);
@@ -1957,8 +2060,11 @@ async function handler(req, res) {
   } catch (e) {
     /* فشل النموذج/الشبكة: خطأ صريح + استرجاع الحصر — لا نتائج وهمية. */
     var fallback = retrieveWithContext(data, message, history);
-    var errText = "تعذّر الوصول للنموذج: " + (e && e.message ? e.message : "خطأ غير معروف")
-      + " — دي الإجابة من الحصر وحده، بلا نموذج لغوي:";
+    var rawMsg = (e && e.message) || "";
+    var quotaHit = /429|quota|rate.?limit|exceeded/i.test(rawMsg);
+    var errText = quotaHit
+      ? "حصة النموذج المجانية خلصت النهاردة، فمش قادر أصيغ إجابة كاملة دلوقتي. دي أقرب نتائج لطلبك — جرّب تاني بعد شوية أو بدّل النموذج من القائمة فوق المحادثة:"
+      : "النموذج مش متاح دلوقتي، فمش قادر أصيغ إجابة كاملة. دي أقرب نتائج لطلبك:";
     if (streaming) {
       sseSend(res, "error", { error: errText, retrievalOnly: true, channels: fallback.channels, count: fallback.count });
       res.end();
@@ -1985,5 +2091,7 @@ module.exports.collectEvidence = collectEvidence;
 module.exports.validateEvidence = validateEvidence;
 module.exports.buildSystemPrompt = buildSystemPrompt;
 module.exports.buildEvidenceBlock = buildEvidenceBlock;
+module.exports.stripInternalSourceMessage = stripInternalSourceMessage;
+module.exports.stripLeakedReasoning = stripLeakedReasoning;
 module.exports.normalizeHistory = normalizeHistory;
 module.exports.loadData = loadData;
