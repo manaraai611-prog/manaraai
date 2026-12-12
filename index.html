@@ -1,115 +1,1252 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>منارة — وكيل اكتشاف المحتوى العربي</title>
-<link rel="stylesheet" href="style.css">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>مَنارة | MANARA AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --navy:#0a1230; --navy2:#0e1a42; --ink:#101736;
+  --violet:#7c6bd9; --violet-soft:#a79ae8;
+  --teal:#1fc8b2; --teal-deep:#0ea08e;
+  --gold:#d9a441; --gold-soft:#eec26a;
+  --bg:#f4f5fb; --bg2:#eceef7;
+  --surface:#ffffff; --surface2:#f7f8fd;
+  --text:#141a33; --muted:#5b6280; --faint:#8a90ad;
+  --line:rgba(20,26,51,.10);
+  --glass:rgba(255,255,255,.72);
+  --glass-line:rgba(255,255,255,.65);
+  --shadow:0 18px 45px -18px rgba(14,26,66,.25);
+  --shadow-sm:0 8px 24px -10px rgba(14,26,66,.18);
+  --radius:20px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#070c22; --bg2:#0a1130;
+    --surface:#101736; --surface2:#0d1430;
+    --text:#eef0fb; --muted:#a6abd0; --faint:#7c82a8;
+    --line:rgba(190,198,255,.13);
+    --glass:rgba(16,23,54,.66);
+    --glass-line:rgba(190,198,255,.16);
+    --shadow:0 18px 45px -18px rgba(0,0,0,.6);
+    --shadow-sm:0 8px 24px -10px rgba(0,0,0,.5);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--text);
+  font-family:"IBM Plex Sans Arabic","Tajawal",system-ui,sans-serif;
+  background:
+    radial-gradient(900px 500px at 85% -5%, rgba(124,107,217,.16), transparent 60%),
+    radial-gradient(800px 480px at 8% 12%, rgba(31,200,178,.12), transparent 60%),
+    linear-gradient(180deg, var(--bg), var(--bg2));
+  min-height:100vh; line-height:1.75;
+}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+h1,h2,h3{font-family:"Tajawal","IBM Plex Sans Arabic",sans-serif;line-height:1.35;margin:0}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* ===== Header ===== */
+header.site{
+  position:sticky;top:0;z-index:60;
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+}
+.header-in{display:flex;align-items:center;gap:14px;padding:10px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex-shrink:0}
+.mark{
+  width:44px;height:44px;border-radius:13px;flex-shrink:0;
+  background:linear-gradient(140deg,var(--navy2),#23306e 55%,var(--violet));
+  display:grid;place-items:center;box-shadow:var(--shadow-sm);
+}
+.mark svg{width:26px;height:26px}
+.brand-name{font-family:"Tajawal",sans-serif;font-weight:800;font-size:1.3rem;line-height:1.1}
+.brand-name small{display:block;font-size:.62rem;font-weight:500;letter-spacing:.22em;color:var(--muted)}
+nav.main{display:flex;gap:2px;flex-wrap:wrap;margin-inline-start:auto}
+nav.main button{
+  border:0;background:transparent;color:var(--muted);cursor:pointer;
+  font:inherit;font-size:.92rem;font-weight:500;padding:8px 13px;border-radius:11px;
+  transition:all .2s;
+}
+nav.main button:hover{color:var(--text);background:rgba(124,107,217,.10)}
+nav.main button.active{color:#fff;background:linear-gradient(135deg,var(--navy2),var(--violet));box-shadow:var(--shadow-sm)}
+@media (prefers-color-scheme: light){ nav.main button.active{background:linear-gradient(135deg,#16235c,var(--violet))} }
+.cta-chat{
+  border:0;cursor:pointer;font:inherit;font-weight:700;font-size:.92rem;color:#06281f;
+  background:linear-gradient(135deg,var(--teal),#5fe3cf);padding:9px 18px;border-radius:12px;
+  box-shadow:0 10px 22px -10px rgba(31,200,178,.7);transition:transform .2s;
+}
+.cta-chat:hover{transform:translateY(-1px)}
+.honesty-bar{
+  background:linear-gradient(90deg, rgba(217,164,65,.16), rgba(217,164,65,.06));
+  border-bottom:1px solid rgba(217,164,65,.35);
+  font-size:.82rem;color:var(--text);
+}
+.honesty-bar .wrap{display:flex;align-items:center;gap:8px;padding-top:6px;padding-bottom:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0;box-shadow:0 0 0 4px rgba(217,164,65,.2)}
+
+/* ===== Views ===== */
+.view{display:none}
+.view.on{display:block;animation:fadeUp .45s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){ .view.on{animation:none} *{transition:none!important} }
+
+/* ===== Hero ===== */
+.hero{padding:64px 0 30px;text-align:center;position:relative}
+.hero .beam{position:absolute;inset-inline:0;top:-30px;height:340px;pointer-events:none;
+  background:radial-gradient(420px 200px at 50% 0%, rgba(217,164,65,.14), transparent 70%)}
+.hero h1{font-size:clamp(2rem,5.4vw,3.4rem);font-weight:800;max-width:760px;margin:14px auto 10px}
+.hero h1 .grad{background:linear-gradient(90deg,var(--violet),var(--teal-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.tag{font-size:clamp(1.02rem,2.4vw,1.25rem);color:var(--muted);margin:0 auto;max-width:640px}
+.hero .q{margin-top:34px;font-family:"Tajawal",sans-serif;font-size:clamp(1.25rem,3vw,1.6rem);font-weight:700}
+.askbox{
+  margin:18px auto 0;max-width:720px;text-align:start;
+  background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--glass-line);border-radius:22px;box-shadow:var(--shadow);padding:14px;
+}
+.askbox textarea{
+  width:100%;border:0;background:transparent;resize:none;font:inherit;font-size:1.05rem;color:var(--text);
+  min-height:64px;outline:none;padding:6px 8px;
+}
+.askbox textarea::placeholder{color:var(--faint)}
+.askrow{display:flex;align-items:center;gap:10px;padding:4px 4px 2px}
+.askrow .hint{font-size:.8rem;color:var(--faint);margin-inline-start:auto}
+.send-btn{
+  border:0;cursor:pointer;font:inherit;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--violet),#5a4bc4);border-radius:13px;padding:10px 22px;
+  display:inline-flex;align-items:center;gap:8px;box-shadow:0 12px 24px -10px rgba(124,107,217,.65);
+}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
+.chip{
+  border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:inherit;
+  font-size:.92rem;padding:9px 16px;border-radius:999px;box-shadow:var(--shadow-sm);transition:all .2s;
+}
+.chip:hover{border-color:var(--violet-soft);transform:translateY(-2px)}
+
+/* ===== Sections ===== */
+section.block{padding:52px 0 8px}
+.sec-head{max-width:680px;margin-bottom:26px}
+.sec-head h2{font-size:clamp(1.5rem,3.4vw,2rem);font-weight:800}
+.sec-head p{color:var(--muted);margin:8px 0 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:900px){.grid3,.grid4{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:24px;box-shadow:var(--shadow-sm);
+}
+.mode-card{position:relative;overflow:hidden;padding:30px}
+.mode-card::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:5px}
+.mode-card.learn::before{background:linear-gradient(180deg,var(--teal),var(--teal-deep))}
+.mode-card.studio::before{background:linear-gradient(180deg,var(--violet),var(--gold))}
+.mode-card h3{font-size:1.3rem;font-weight:800;margin-bottom:8px}
+.mode-card p{color:var(--muted);margin:0 0 14px}
+.mode-card ul{margin:0 0 18px;padding-inline-start:20px;color:var(--muted)}
+.mode-card ul li{margin:4px 0}
+.link-btn{
+  border:0;cursor:pointer;font:inherit;font-weight:700;font-size:.95rem;background:transparent;
+  color:var(--teal-deep);padding:6px 2px;display:inline-flex;gap:6px;align-items:center;
+}
+@media (prefers-color-scheme: dark){ .link-btn{color:var(--teal)} }
+.step{display:flex;gap:16px}
+.step .n{
+  width:42px;height:42px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;
+  font-family:"Tajawal",sans-serif;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,var(--navy2),var(--violet));
+}
+.step h3{font-size:1.08rem;font-weight:700}
+.step p{color:var(--muted);margin:4px 0 0;font-size:.95rem}
+.steps{display:grid;gap:22px}
+.notice{
+  border:1px dashed rgba(217,164,65,.6);background:rgba(217,164,65,.08);
+  border-radius:14px;padding:14px 18px;font-size:.92rem;display:flex;gap:10px;align-items:flex-start;
+}
+.notice svg{flex-shrink:0;margin-top:3px}
+
+/* ===== Discover ===== */
+.page-head{padding:44px 0 10px}
+.page-head h1{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:800}
+.page-head p{color:var(--muted);max-width:680px;margin:8px 0 0}
+
+/* ===== Chat ===== */
+.chat-shell{display:grid;grid-template-columns:290px 1fr;gap:0;height:calc(100dvh - 118px);min-height:480px}
+@media(max-width:820px){
+  .chat-shell{grid-template-columns:1fr;height:calc(100dvh - 178px);min-height:430px}
+  .chat-side{display:none} .chat-side.open{display:block;position:fixed;inset:0;z-index:80}
+  .header-in{gap:6px 10px;padding:8px 0}
+  nav.main{order:3;width:100%}
+  nav.main button{font-size:.85rem;padding:6px 10px}
+  .brand-name{font-size:1.12rem}
+  .mark{width:38px;height:38px}
+  .cta-chat{padding:8px 14px;font-size:.88rem}
+}
+.chat-side{
+  border-inline-end:1px solid var(--line);background:var(--surface2);
+  display:flex;flex-direction:column;padding:16px;gap:12px;overflow-y:auto;
+}
+.new-chat{
+  border:0;cursor:pointer;font:inherit;font-weight:700;color:#fff;width:100%;
+  background:linear-gradient(135deg,var(--navy2),var(--violet));border-radius:13px;padding:11px;
+}
+.conv-item{
+  border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;
+  cursor:pointer;font:inherit;text-align:start;width:100%;color:var(--text);font-size:.9rem;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.conv-item.active{border-color:var(--violet)}
+.side-note{font-size:.78rem;color:var(--faint);border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+.chat-main{display:flex;flex-direction:column;min-width:0;background:transparent}
+.chat-msgs{flex:1;overflow-y:auto;padding:26px 22px;display:flex;flex-direction:column;gap:18px}
+.msg{max-width:760px;width:100%;margin:0 auto;display:flex;gap:12px}
+.msg .avatar{
+  width:36px;height:36px;border-radius:11px;flex-shrink:0;display:grid;place-items:center;font-size:.8rem;font-weight:700;color:#fff;
+}
+.msg.user .avatar{background:linear-gradient(135deg,var(--teal-deep),var(--teal))}
+.msg.bot .avatar{background:linear-gradient(135deg,var(--navy2),var(--violet))}
+.msg .bubble{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 18px;
+  box-shadow:var(--shadow-sm);flex:1;min-width:0;white-space:pre-wrap;word-break:break-word;
+}
+.msg.user .bubble{background:linear-gradient(135deg, rgba(31,200,178,.12), rgba(31,200,178,.05))}
+.msg .tools{display:flex;gap:8px;margin-top:8px}
+.tool-btn{
+  border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;font:inherit;
+  font-size:.8rem;border-radius:9px;padding:5px 12px;min-height:2rem;
+}
+.typing{display:inline-flex;gap:5px;padding:6px 2px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--violet);animation:blink 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.chat-inputbar{
+  border-top:1px solid var(--line);padding:14px 22px calc(14px + env(safe-area-inset-bottom));
+  background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+.chat-inputbar .inner{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:flex-end}
+.chat-inputbar textarea{
+  flex:1;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:14px;
+  font:inherit;padding:11px 14px;resize:none;min-height:48px;max-height:130px;outline:none;
+}
+.chat-inputbar textarea:focus{border-color:var(--violet-soft)}
+.chat-empty{text-align:center;color:var(--muted);margin:auto;max-width:520px;padding:20px}
+.chat-empty h2{color:var(--text);font-size:1.4rem;margin-bottom:8px}
+.side-toggle{display:none}
+@media(max-width:820px){.side-toggle{display:inline-flex}}
+
+/* ===== Forms ===== */
+.field{margin-bottom:16px}
+.field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:6px}
+.field input,.field select,.field textarea{
+  width:100%;font:inherit;padding:11px 14px;border-radius:12px;border:1px solid var(--line);
+  background:var(--surface);color:var(--text);outline:none;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--violet-soft)}
+.field .help{font-size:.8rem;color:var(--faint);margin-top:4px}
+.primary-btn{
+  border:0;cursor:pointer;font:inherit;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--violet),#5a4bc4);border-radius:12px;padding:11px 26px;
+}
+.ghost-btn{
+  border:1px solid var(--line);cursor:pointer;font:inherit;font-weight:600;color:var(--text);
+  background:var(--surface);border-radius:12px;padding:10px 20px;
+}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.switch-row:last-child{border-bottom:0}
+.switch-row p{margin:0;color:var(--muted);font-size:.88rem}
+.switch{position:relative;width:50px;height:28px;flex-shrink:0}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer}
+.switch .track{position:absolute;inset:0;border-radius:99px;background:var(--bg2);border:1px solid var(--line);transition:.2s;pointer-events:none}
+.switch .track::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:.2s}
+.switch input:checked + .track{background:var(--teal-deep)}
+.switch input:checked + .track::after{transform:translateX(-22px)}
+.days{display:flex;gap:8px;flex-wrap:wrap}
+.day-chip{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;cursor:pointer;font:inherit;font-size:.9rem;color:var(--text)}
+.day-chip.sel{background:linear-gradient(135deg,var(--navy2),var(--violet));color:#fff;border-color:transparent}
+
+/* ===== Footer ===== */
+footer.site{margin-top:70px;border-top:1px solid var(--line);background:var(--surface2)}
+.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:26px;padding:40px 0 26px}
+@media(max-width:720px){.foot{grid-template-columns:1fr}}
+.foot h4{margin:0 0 12px;font-family:"Tajawal",sans-serif}
+.foot ul{list-style:none;margin:0;padding:0}
+.foot li{margin:6px 0}
+.foot button{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;padding:4px 0;font-size:.92rem}
+.foot button:hover{color:var(--text)}
+.foot p{color:var(--muted);font-size:.92rem;margin:8px 0 0}
+.foot-base{border-top:1px solid var(--line);padding:16px 0 22px;font-size:.82rem;color:var(--faint);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.toast{
+  position:fixed;bottom:22px;inset-inline-start:50%;transform:translateX(50%) translateY(20px);
+  background:var(--ink);color:#fff;padding:11px 20px;border-radius:12px;font-size:.9rem;
+  opacity:0;pointer-events:none;transition:.3s;z-index:100;box-shadow:var(--shadow);
+}
+.toast.show{opacity:1;transform:translateX(50%) translateY(0)}
+[dir="rtl"] .toast{transform:translateX(-50%) translateY(20px)}
+[dir="rtl"] .toast.show{transform:translateX(-50%) translateY(0)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;padding:4px 12px;border-radius:999px;background:rgba(31,200,178,.13);color:var(--teal-deep)}
+@media (prefers-color-scheme: dark){ .pill{color:var(--teal)} }
+
+/* ===== Recommendation outputs (final results only) ===== */
+.rec-card{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:22px;box-shadow:var(--shadow-sm)}
+.rec-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.rec-head h3{font-size:1.12rem;font-weight:700}
+.rec-meta{font-size:.85rem;color:var(--muted);margin-top:2px}
+.level-badge{font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.level-badge.entry{background:rgba(31,200,178,.14);color:var(--teal-deep)}
+.level-badge.mid{background:rgba(124,107,217,.14);color:#5a4bc4}
+.level-badge.deep{background:rgba(217,164,65,.16);color:#8a5f14}
+@media (prefers-color-scheme: dark){ .level-badge.mid{color:var(--violet-soft)} .level-badge.deep{color:var(--gold-soft)} .level-badge.entry{color:var(--teal)} }
+.reason-box{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.92rem;color:var(--muted);margin-top:14px}
+.reason-box strong{color:var(--text)}
+.path-steps{display:flex;flex-direction:column;gap:0;margin-top:6px}
+.path-step{display:flex;gap:14px;position:relative;padding-bottom:18px}
+.path-step:last-child{padding-bottom:0}
+.path-step::before{content:"";position:absolute;inset-inline-start:15px;top:34px;bottom:0;width:2px;background:var(--line)}
+.path-step:last-child::before{display:none}
+.path-dot{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-size:.8rem;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--navy2),var(--violet));z-index:1}
+.admin-lock{max-width:560px;margin:0 auto;text-align:center;padding:20px 0 10px}
+.lock-icon{width:72px;height:72px;border-radius:20px;margin:0 auto 18px;display:grid;place-items:center;background:linear-gradient(140deg,var(--navy2),#23306e);box-shadow:var(--shadow-sm)}
+
+/* ===== Live results from agent tools ===== */
+.msg .bubble .rec-mini{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--surface2)}
+.msg .bubble .rec-mini strong{display:block}
+.msg .bubble .rec-mini .meta{font-size:.82rem;color:var(--muted)}
+.visual-box{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.visual-box h4{margin:0 0 8px;font-size:.9rem}
+.bar-row{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:.82rem}
+.bar-label{flex:0 1 42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.bar-track{flex:1;height:9px;border-radius:99px;background:var(--bg2);overflow:hidden}
+.bar-track span{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--teal));border-radius:99px}
+.bar-num{min-width:58px;color:var(--muted)}
+.chat-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chat-tools select{font:inherit;font-size:.85rem;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+.mode-toggle{display:inline-flex;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.mode-toggle button{border:0;background:transparent;font:inherit;font-size:.85rem;padding:7px 12px;cursor:pointer;color:var(--muted)}
+.mode-toggle button.active{background:linear-gradient(135deg,var(--navy2),var(--violet));color:#fff}
+.sub-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--line);font-size:.9rem}
+</style>
 </head>
 <body>
-<!-- اختيار الدور أولًا (قرار الدكتور 2026-12-07): مستفيد/متعلم أو صانع محتوى -->
-<div id="roleGate" class="role-gate">
-  <div class="role-inner">
-    <div class="role-logo"><img src="logo.png" alt="منارة — manara"></div>
-    <h1>منارة</h1>
-    <p class="tagline">وكيل اكتشاف المحتوى العربي على يوتيوب — من الحصر اليدوي، مش من الويب.</p>
-    <p class="role-q">أنت داخل بصفتك إيه؟ <span class="role-hint">تقدر تغيّر الدور في أي وقت من الترويسة.</span></p>
-    <div class="role-cards">
-      <button id="roleLearner" class="role-card" type="button">
-        <span class="role-ic">🎓</span>
-        <span class="role-t">مستفيد / متعلم</span>
-        <span class="role-d">اكتشاف مبرر للقنوات، مسارات تعلم متدرجة، الكنوز المخفية، وجرعة يومية.</span>
-      </button>
-      <button id="roleCreator" class="role-card" type="button">
-        <span class="role-ic">🎬</span>
-        <span class="role-t">صانع محتوى / عايز أبدأ</span>
-        <span class="role-d">اختار مجالك: تحليل فجواته، إزاي تبدأ تصنع المحتوى، ومحاكاة إطلاق أمام مجلس الوكلاء.</span>
-      </button>
-    </div>
-    <p class="source">البيانات: حصر مجمّد — 958 قناة أساسية، إعادة إصدار 2026-12-07. الأرقام لقطة بتاريخ الرصد، مش أرقام حية.</p>
-  </div>
-</div>
 
-<!-- المحادثة هي الواجهة الأولى (على شكل لقطة الشاشة المرجعية) -->
-<header class="chatbar">
-  <span class="logo-chip"><img src="logo.png" alt="منارة"></span>
-  <h1>الوكيل الذكي <span class="brand">— منارة</span></h1>
-  <span id="roleBadge" class="role-badge" hidden></span>
-  <button id="switchRole" class="btn ghost" type="button">تغيير الدور</button>
-  <select id="modelSel" aria-label="اختيار النموذج">
-    <option value="gemini">Gemini</option>
-    <option value="groq">Groq</option>
-    <option value="grok">Grok</option>
-  </select>
-  <label class="grok-review" title="مراجعة اختيارية من Grok — تعمل فقط لو مفتاحه مضبوط في الخادم">
-    <input id="grokReview" type="checkbox"> مراجعة Grok
-  </label>
+<header class="site">
+  <div class="wrap header-in">
+    <a class="brand" href="#" data-nav="home">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2 L14.2 9.8 L22 12 L14.2 14.2 L12 22 L9.8 14.2 L2 12 L9.8 9.8 Z" fill="#eec26a"/><circle cx="12" cy="12" r="2.4" fill="#1fc8b2"/></svg>
+      </span>
+      <span class="brand-name">مَنارة<small>MANARA AI</small></span>
+    </a>
+    <nav class="main" aria-label="التنقل الرئيسي">
+      <button data-nav="home" class="active">الرئيسية</button>
+      <button data-nav="discover">نتائج ذكية</button>
+      <button data-nav="studio">الاستوديو</button>
+      <button data-nav="radar">رادار الفجوات</button>
+      <button data-nav="dose">جرعتي</button>
+      <button data-nav="account">حسابي</button>
+      <button data-nav="settings">الإعدادات</button>
+    </nav>
+    <button class="cta-chat" data-nav="chat">اسأل مَنارة</button>
+  </div>
+  <div class="honesty-bar"><div class="wrap"><span class="dot"></span><span>الوكيل متصل — الردود من حصر موثّق (958 قناة، إعادة إصدار 2026-12-07) بأدوات حقيقية وتحقق من الأدلة. مصدر البيانات داخلي ولا يُعرض للمستخدمين؛ ما يظهر هو النتائج النهائية فقط.</span></div></div>
 </header>
 
-<div id="chatView" class="chat-view">
-  <div id="chatMessages" class="chat-messages" aria-live="polite">
-    <div class="msg assistant">أهلاً بيك! أنا منارة، وكيل اكتشاف المحتوى العربي. اسألني عن قناة، أو تخصص، أو مسار تعلم، أو الكنوز المخفية.</div>
-  </div>
-  <form id="chatForm" class="chat-input">
-    <input id="chatInput" type="text" placeholder="اكتب رسالتك هنا…" autocomplete="off" aria-label="رسالتك">
-    <button id="chatSend" class="btn send" type="submit">إرسال</button>
-  </form>
-  <p class="chat-note">الأرقام من الحصر المجمّد (958 قناة، إعادة إصدار 2026-12-07) — لقطة بتاريخ الرصد، مش أرقام حية. لو مفتاح النموذج المختار مش مضبوط في إعدادات Vercel، الإجابة بتيجي من الحصر وحده. <button id="goCreator" class="linklike" type="button">وضع الصانع 🎬</button></p>
-
-  <section class="card telegram-card" aria-label="جرعات Telegram">
-    <h3>📩 جرعاتك على Telegram</h3>
-    <p class="note" id="tgStatus">اربط حسابك عشان توصلك جرعة معرفية وإشعارات فيديوهات جديدة — البوت مش هيقدر يبدأ محادثة، لازم تضغط Start بنفسك.</p>
-    <div class="filters">
-      <button id="tgLink" class="btn" type="button">اربط Telegram</button>
-      <button id="tgTest" class="btn ghost-dark" type="button">رسالة اختبار</button>
-      <button id="tgUnlink" class="btn ghost-dark" type="button">فك الربط</button>
+<!-- ================= HOME ================= -->
+<main class="view on" id="view-home">
+  <div class="wrap">
+    <div class="hero">
+      <div class="beam"></div>
+      <span class="pill">وكيل اكتشاف المحتوى العربي</span>
+      <h1>اكتشف المعرفة. اصنع المحتوى. <span class="grad">ابدأ من الفكرة</span></h1>
+      <p class="tag">مَنارة وكيل ذكاء اصطناعي متخصص في اكتشاف المحتوى العربي على يوتيوب وتوجيه صنّاع المحتوى. اسأله بلغتك الطبيعية، وهو يبحث ويحلّل داخليًا ثم يعرض لك النتيجة النهائية فقط: ترشيحًا مبرَّرًا، أو مقارنة مختصرة، أو مسار تعلّم متدرجًا.</p>
+      <div class="q">إيه اللي حابب تكتشفه النهارده؟</div>
+      <form class="askbox" id="heroForm">
+        <textarea id="heroInput" rows="2" placeholder="اكتب سؤالك بلغة طبيعية… بالفصحى أو بالعامية، زي ما يريحك" aria-label="سؤالك لمَنارة"></textarea>
+        <div class="askrow">
+          <button type="submit" class="send-btn">ابدأ المحادثة
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m0 0 6-6m-6 6 6 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="scale(-1,1) translate(-24,0)"/></svg>
+          </button>
+          <span class="hint">سينقلك هذا إلى صفحة المحادثة</span>
+        </div>
+      </form>
+      <div class="chips" id="heroChips">
+        <button class="chip" type="button">عايز أتعلم مجال جديد من الصفر</button>
+        <button class="chip" type="button">رشّح لي قنوات عربية مفيدة</button>
+        <button class="chip" type="button">عندي فكرة قناة، ناقشها معايا</button>
+        <button class="chip" type="button">اكتشف لي فرص محتوى غير مستغلة</button>
+      </div>
     </div>
-    <form id="subForm" class="sub-form">
-      <input id="subInterest" type="text" placeholder="موضوع الاهتمام (مثال: اقتصاد للشباب)" aria-label="موضوع الاهتمام">
-      <select id="subFreq" aria-label="التكرار">
-        <option value="daily">يومي</option>
-        <option value="weekly">أسبوعي (الجمعة)</option>
-        <option value="days">أيام محددة</option>
-      </select>
-      <label>الساعة <input id="subHour" type="number" min="0" max="23" value="9" aria-label="ساعة الإرسال"></label>
-      <span id="subDays" class="sub-days" hidden>
-        <label><input type="checkbox" value="0"> أحد</label>
-        <label><input type="checkbox" value="1"> اثنين</label>
-        <label><input type="checkbox" value="2"> ثلاثاء</label>
-        <label><input type="checkbox" value="3"> أربعاء</label>
-        <label><input type="checkbox" value="4"> خميس</label>
-        <label><input type="checkbox" value="5"> جمعة</label>
-        <label><input type="checkbox" value="6"> سبت</label>
-      </span>
-      <label>هدوء من <input id="subQuietStart" type="number" min="0" max="23" placeholder="23" aria-label="بداية ساعات الهدوء"></label>
-      <label>إلى <input id="subQuietEnd" type="number" min="0" max="23" placeholder="7" aria-label="نهاية ساعات الهدوء"></label>
-      <label><input id="subWeeklySummary" type="checkbox"> ملخص أسبوعي</label>
-      <button class="btn" type="submit">إنشاء اشتراك</button>
-    </form>
-    <p class="note">التوقيت Africa/Cairo افتراضيًا. الإرسال من الخادم بجدولة حقيقية — مش محتاج تفضل فاتح الموقع.</p>
-    <div id="subList"></div>
-  </section>
-</div>
 
-<!-- وضع الصانع (قرار الدكتور 2026-12-07): يختار المجال → فجواته → مساعدة البدء → محاكاة المجلس -->
-<div id="creatorView" hidden>
-  <div class="creator-head">
-    <h2>🎬 وضع الصانع — استوديو صناعة المحتوى</h2>
-    <p class="source">اختار المجال اللي عايز تشتغل فيه — هيطلع لك تحليل فجواته من الحصر، وإزاي تبدأ تصنع المحتوى فيه، ومحاكاة إطلاق أمام مجلس الوكلاء. كل الأرقام من الحصر المجمّد (958 قناة) بس.</p>
-    <div class="filters">
-      <button id="creatorChat" class="btn" type="button">💬 رجوع للمحادثة</button>
-      <button id="creatorSwitch" class="btn ghost-dark" type="button">🔄 تغيير الدور</button>
-    </div>
-  </div>
-  <main>
-    <section class="card">
-      <h3>1. اختار المجال اللي عايز تشتغل فيه</h3>
-      <div id="fieldGrid" class="field-grid"></div>
+    <section class="block">
+      <div class="sec-head">
+        <h2>وضعان، منصة واحدة</h2>
+        <p>سواء كنت تتعلم أو تصنع، تبدأ رحلتك من المحادثة — والوكيل يتولى البحث والتحليل خلف الكواليس.</p>
+      </div>
+      <div class="grid2">
+        <article class="card mode-card learn">
+          <h3>الاستكشاف والتعلم</h3>
+          <p>للمستفيدين والمتعلمين: اكتشاف مبرَّر ومسارات متدرجة من المدخل إلى العمق.</p>
+          <ul>
+            <li>ترشيحات قنوات مع تبرير كل ترتيب (مدخل ← متوسط ← عميق)</li>
+            <li>إبراز القنوات القيّمة قليلة الشهرة — «الكنوز المخفية»</li>
+            <li>جرعات معرفية مجدولة بمواعيد تختارها أنت</li>
+          </ul>
+          <button class="link-btn" data-nav="chat">اطلب ترشيحًا من الوكيل ←</button>
+        </article>
+        <article class="card mode-card studio">
+          <h3>استوديو صنّاع المحتوى</h3>
+          <p>لصنّاع المحتوى: من قراءة السوق إلى إطلاق الفكرة أمام مجلس الوكلاء.</p>
+          <ul>
+            <li>رادار فجوات: تخصصات مشبعة وأخرى بلا منافسة تقريبًا</li>
+            <li>محاكاة إطلاق الفكرة أمام مجلس (السوق، الجمهور، الناقد، المحكّم)</li>
+            <li>مسار إنتاج كامل من الفكرة حتى الرفع بمراجعة بشرية</li>
+          </ul>
+          <button class="link-btn" data-nav="studio">ادخل الاستوديو ←</button>
+        </article>
+      </div>
     </section>
-    <div id="creatorOut"><p class="note">اختار مجال من الشبكة أعلاه عشان يظهر تحليل فجواته وخطوات البدء فيه.</p></div>
-  </main>
-</div>
 
-<script src="app.js"></script>
+    <section class="block">
+      <div class="sec-head">
+        <h2>ماذا ستحصل عليه؟</h2>
+        <p>لا جداول ولا قوائم شاملة ولا استعراض للبيانات الخام. الوكيل يبحث في مصدره الداخلي ويقدّم لك النتيجة جاهزة في أحد هذه الأشكال:</p>
+      </div>
+      <div class="grid3">
+        <article class="card">
+          <h3 style="font-size:1.12rem;margin-bottom:8px">بطاقات توصية ذكية</h3>
+          <p style="color:var(--muted);margin:0">كل بطاقة تعرض قناة واحدة مرشّحة لك تحديدًا: اسمها ورابطها وسبب ترشيحها ومستواها في مسارك — لا أكثر.</p>
+        </article>
+        <article class="card">
+          <h3 style="font-size:1.12rem;margin-bottom:8px">تحليلات ومقارنات مختصرة</h3>
+          <p style="color:var(--muted);margin:0">خلاصات مركّزة تجيب سؤالك مباشرة: أيّ الخيارات أنسب لهدفك ولماذا، دون إغراقك في بيانات لا تحتاجها.</p>
+        </article>
+        <article class="card">
+          <h3 style="font-size:1.12rem;margin-bottom:8px">مسارات تعلّم متدرجة</h3>
+          <p style="color:var(--muted);margin:0">تسلسل مرتب مدخل ← متوسط ← عميق، مبني على تحليل الوكيل لمرحلتك وهدفك، وقابل للتعديل من داخل المحادثة.</p>
+        </article>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <p style="margin:0 0 6px"><span class="pill">شكل النتيجة</span></p>
+        <h3 style="font-size:1.15rem;margin-bottom:10px">هكذا تظهر بطاقة التوصية داخل المحادثة</h3>
+        <div class="rec-card" style="box-shadow:none">
+          <div class="rec-head">
+            <div>
+              <h3>اسم القناة المرشّحة</h3>
+              <div class="rec-meta">يظهر هنا رابط القناة على يوتيوب عند إصدار الترشيح الفعلي</div>
+            </div>
+            <span class="level-badge entry">مدخل</span>
+          </div>
+          <div class="reason-box"><strong>سبب الترشيح:</strong> يشرح الوكيل هنا — بلغة واضحة — لماذا تناسبك هذه القناة تحديدًا في هذه المرحلة من مسارك، وما الذي ستبدأ به فيها.</div>
+        </div>
+        <p style="color:var(--muted);font-size:.9rem;margin:14px 0 0">هذا قالب العرض فقط. الترشيحات الفعلية بأسماء قنوات حقيقية تصدر من الوكيل عند ربطه — ولن تُعرض قائمة شاملة بالقنوات في أي صفحة.</p>
+        <button class="link-btn" data-nav="discover" style="margin-top:8px">شاهد أشكال النتائج كلها ←</button>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="sec-head">
+        <h2>كيف يعمل الوكيل؟</h2>
+        <p>منهجية ثابتة وموثّقة، لا إجابات عشوائية.</p>
+      </div>
+      <div class="grid2">
+        <div class="steps">
+          <div class="step"><span class="n">1</span><div><h3>اسأل بلغتك</h3><p>اكتب بالفصحى أو العامية المصرية — الوكيل يفهم الاثنين ويقرأ قصدك ومرحلتك.</p></div></div>
+          <div class="step"><span class="n">2</span><div><h3>بحث وتحليل داخلي</h3><p>يبحث الوكيل في مصدره الداخلي الموثّق ويحلّل الخيارات. هذا المصدر لا يُعرض ولا يُتصفّح — هو أساس عمل النظام فقط.</p></div></div>
+          <div class="step"><span class="n">3</span><div><h3>نتيجة نهائية مبرَّرة</h3><p>تصلك بطاقات توصية مرتبة مدخل ← متوسط ← عميق، كل واحدة باسم القناة ورابطها وسبب ترشيحها — دون كشف البيانات الكامنة وراءها.</p></div></div>
+        </div>
+        <div class="steps">
+          <div class="step"><span class="n">4</span><div><h3>صدق عند غياب الإجابة</h3><p>لو لم يجد الوكيل نتائج كافية لسؤالك، يقول ذلك صراحة ويقترح أقرب بديل متاح — ولا يخترع قناة أو معلومة.</p></div></div>
+          <div class="step"><span class="n">5</span><div><h3>حلقة مغلقة مع الصنّاع</h3><p>الأسئلة بلا إجابات كافية تتحول إلى إشارات طلب موثّقة توجّه صنّاع المحتوى لسد الفجوات.</p></div></div>
+          <div class="step"><span class="n">6</span><div><h3>رادار اندثار</h3><p>متابعة دورية لروابط القنوات ومتابعيها وانحراف تخصصاتها، حتى لا يوصي الوكيل بقناة ميتة.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="card mode-card learn" style="padding:34px">
+        <h3>جرعات معرفية على مواعيدك</h3>
+        <p style="max-width:640px">اشترك في مجالات تهمك، وحدّد أيام وساعة الاستلام — وستصلك جرعة دورية على Telegram بترشيحات يختارها الوكيل لك. اربط حسابك من صفحة «جرعتي» واضغط Start في البوت أولًا.</p>
+        <button class="link-btn" data-nav="dose">اضبط جرعتك ←</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ================= CHAT ================= -->
+<main class="view" id="view-chat">
+  <div class="chat-shell">
+    <aside class="chat-side" id="chatSide">
+      <button class="new-chat" id="newChatBtn">+ محادثة جديدة</button>
+      <div id="convList" style="display:flex;flex-direction:column;gap:8px"></div>
+      <p class="side-note">محادثات هذه الجلسة في ذاكرة الصفحة — الحفظ الدائم في حسابك يُفعَّل مع تسجيل الدخول.</p>
+    </aside>
+    <section class="chat-main">
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 22px;border-bottom:1px solid var(--line)">
+        <button class="ghost-btn side-toggle" id="sideToggle" style="padding:7px 14px">المحادثات</button>
+        <strong style="font-family:'Tajawal',sans-serif">محادثة مع مَنارة</strong>
+        <span class="chat-tools" style="margin-inline-start:auto">
+          <span class="mode-toggle" role="group" aria-label="وضع المحادثة">
+            <button type="button" id="modeExplore" class="active">استكشاف</button>
+            <button type="button" id="modeStudio">استوديو</button>
+          </span>
+          <select id="modelSel" aria-label="اختيار النموذج">
+            <option value="gemini">Gemini</option>
+            <option value="groq">Groq</option>
+            <option value="grok">Grok</option>
+          </select>
+          <label style="font-size:.82rem;color:var(--muted)"><input type="checkbox" id="grokReview"> مراجعة Grok</label>
+        </span>
+      </div>
+      <div class="chat-msgs" id="chatMsgs">
+        <div class="chat-empty" id="chatEmpty">
+          <h2>أهلًا بيك في مَنارة</h2>
+          <p>اسأل عن مجال عايز تتعلمه، أو فكرة قناة عايز تناقشها. اكتب بالفصحى أو بالعامية — الوكيل هيبحث في مصدره الموثّق ويرد عليك ببطاقات توصية وتحليل مبرَّر.</p>
+        </div>
+      </div>
+      <form class="chat-inputbar" id="chatForm">
+        <div class="inner">
+          <textarea id="chatInput" rows="1" placeholder="اكتب رسالتك هنا…" aria-label="رسالتك"></textarea>
+          <button type="submit" class="send-btn">إرسال</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</main>
+
+<!-- ================= DISCOVER / SMART RESULTS ================= -->
+<main class="view" id="view-discover">
+  <div class="wrap">
+    <div class="page-head">
+      <h1>نتائج ذكية، لا تصفّح بيانات</h1>
+      <p>مَنارة لا تعرض قوائم قنوات ولا جداول. كل ما يصلك يأتي عبر الوكيل في صورة نتيجة نهائية مصممة لسؤالك: بطاقة توصية، أو تحليل مقارن، أو مسار تعلّم. هذه الصفحة تعرض أشكال تلك النتائج — والنتائج الفعلية تُطلب من المحادثة.</p>
+    </div>
+    <div class="notice" style="margin:18px 0 26px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#d9a441" stroke-width="2"/><path d="M12 8v5m0 3.5v.5" stroke="#d9a441" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>أمثلة العرض أدناه قوالب توضح الشكل فقط، بلا أسماء قنوات — لأن الترشيح الحقيقي يُبنى على سؤالك ومرحلتك ويصدر من الوكيل داخل المحادثة. معلومات أي قناة (الاسم والرابط وسبب الترشيح) تظهر فقط داخل بطاقة ترشيحها لك.</span>
+    </div>
+
+    <section class="block" style="padding-top:6px">
+      <div class="sec-head"><h2>١ · بطاقة توصية</h2><p>قناة واحدة، لسبب واضح، في موضعها الصحيح من مسارك.</p></div>
+      <div class="rec-card">
+        <div class="rec-head">
+          <div>
+            <h3>اسم القناة المرشّحة</h3>
+            <div class="rec-meta">رابط القناة على يوتيوب · مجالها وتخصصها كما يناسب سؤالك</div>
+          </div>
+          <span class="level-badge mid">متوسط</span>
+        </div>
+        <div class="reason-box"><strong>سبب الترشيح:</strong> شرح مخصص من الوكيل: لماذا هذه القناة، ولماذا الآن، وما الخطوة التالية بعدها.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+          <button class="ghost-btn ask-agent" data-q="رشّح لي قناة عربية مفيدة واشرح لي سبب الترشيح">اطلب ترشيحًا حقيقيًا</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="sec-head"><h2>٢ · تحليل ومقارنة مختصرة</h2><p>عندما تحتار بين اتجاهين، يلخّص الوكيل الفروق الجوهرية ويوصي بأنسبها لهدفك.</p></div>
+      <div class="grid2">
+        <div class="card">
+          <h3 style="font-size:1.05rem;margin-bottom:6px">الخيار الأول</h3>
+          <p style="color:var(--muted);margin:0">نقاط قوته، ولمن يناسب، وما الذي يتطلبه منك من وقت وخبرة سابقة.</p>
+        </div>
+        <div class="card">
+          <h3 style="font-size:1.05rem;margin-bottom:6px">الخيار الثاني</h3>
+          <p style="color:var(--muted);margin:0">نقاط قوته، ولمن يناسب، وأين يتفوق أو يتراجع أمام الخيار الأول.</p>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3 style="font-size:1.05rem;margin-bottom:6px">خلاصة الوكيل</h3>
+        <p style="color:var(--muted);margin:0 0 12px">توصية واحدة واضحة مع تبريرها — بدل جداول مقارنة طويلة تترك الحسم لك وحدك.</p>
+        <button class="ghost-btn ask-agent" data-q="قارن لي بين مجالين محتار بينهم وقل لي الأنسب لهدفي">اطلب مقارنة من الوكيل</button>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="sec-head"><h2>٣ · مسار تعلّم متدرج</h2><p>ثلاث مراحل فقط، بترتيب مبرَّر — وكل مرحلة بطاقة توصية كاملة.</p></div>
+      <div class="card">
+        <div class="path-steps">
+          <div class="path-step"><span class="path-dot">١</span><div><strong>مدخل</strong><p style="color:var(--muted);margin:2px 0 0;font-size:.93rem">قناة تأسيسية تبني الصورة العامة للمجال بلغة ميسّرة.</p></div></div>
+          <div class="path-step"><span class="path-dot">٢</span><div><strong>متوسط</strong><p style="color:var(--muted);margin:2px 0 0;font-size:.93rem">قناة تعمّق الفهم وتربط المفاهيم ببعضها بتطبيقات عملية.</p></div></div>
+          <div class="path-step"><span class="path-dot">٣</span><div><strong>عميق</strong><p style="color:var(--muted);margin:2px 0 0;font-size:.93rem">قناة متخصصة للمستوى المتقدم، مع تنويه إن تجاوزت أطوال محتواها المعتاد.</p></div></div>
+        </div>
+        <button class="ghost-btn ask-agent" data-q="ابنِ لي مسار تعلّم متدرج في مجال جديد من الصفر" style="margin-top:16px">اطلب مسارك من الوكيل</button>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="card mode-card learn" style="padding:30px">
+        <h3>جاهز لنتيجتك؟</h3>
+        <p>كل النتائج تبدأ من سؤال. اكتبه بلغتك — فصحى أو عامية — وسيبحث الوكيل ويحلّل ثم يرد عليك بالنتيجة النهائية.</p>
+        <button class="link-btn" data-nav="chat">افتح المحادثة ←</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ================= STUDIO ================= -->
+<main class="view" id="view-studio">
+  <div class="wrap">
+    <div class="page-head">
+      <h1>استوديو صنّاع المحتوى</h1>
+      <p>مسارك من قراءة السوق إلى إطلاق القناة: رادار فجوات يحلّل البيانات داخليًا ويعرض لك خلاصة الفرص، مجلس وكلاء يحاكي إطلاق فكرتك، ومسار إنتاج كامل بمراجعة بشرية قبل الرفع.</p>
+    </div>
+    <div class="notice" style="margin:18px 0 26px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#d9a441" stroke-width="2"/><path d="M12 8v5m0 3.5v.5" stroke="#d9a441" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>تحليل الفجوات ومجلس الوكلاء يعملان الآن من داخل المحادثة على بيانات داخلية لا تُعرض خامًا، ويقدّمان لك خلاصات وتوصيات قابلة للفحص. الرفع الفعلي على يوتيوب مؤجل عمدًا لمرحلة لاحقة تتطلب موافقة صريحة وربط OAuth.</span>
+    </div>
+    <div class="grid3">
+      <article class="card">
+        <h3 style="font-size:1.15rem;margin-bottom:8px">١ · رادار الفجوات</h3>
+        <p style="color:var(--muted);margin:0 0 14px">تحليل داخلي لازدحام التخصصات وندرتها، يصلك في صورة ملخص فرصة: أين توجد مساحة بلا ازدحام، ولماذا تناسبك.</p>
+        <button class="link-btn" data-nav="radar">افتح الرادار ←</button>
+      </article>
+      <article class="card">
+        <h3 style="font-size:1.15rem;margin-bottom:8px">٢ · مجلس الوكلاء</h3>
+        <p style="color:var(--muted);margin:0 0 6px">أربعة أدوار تحاكم فكرتك قبل ما تصرف عليها وقتك:</p>
+        <ul style="color:var(--muted);margin:0;padding-inline-start:20px">
+          <li><strong style="color:var(--text)">وكيل السوق:</strong> حجم المنافسة والفجوات</li>
+          <li><strong style="color:var(--text)">وكيل الجمهور:</strong> مين هيتفرج وليه يرجع؟</li>
+          <li><strong style="color:var(--text)">الناقد:</strong> أضعف نقطة في الفكرة بلا مجاملة</li>
+          <li><strong style="color:var(--text)">المحكّم:</strong> الحكم النهائي وخطة التحسين</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3 style="font-size:1.15rem;margin-bottom:8px">٣ · مسار الإنتاج</h3>
+        <p style="color:var(--muted);margin:0">من الفكرة ← البحث والتحليل الداخلي ← كتابة الحلقة ← المراجعة البشرية ← الرفع ← تحليل ما بعد النشر وتعزيز الوصول. كل خطوة موثّقة، والرفع نفسه لا يتم إلا بمراجعة بشرية وموافقة صريحة.</p>
+      </article>
+    </div>
+    <section class="block">
+      <div class="sec-head"><h2>من أين تبدأ؟</h2><p>لا تحتاج لتصفّح أي بيانات. صف فكرتك أو مجالك للوكيل، وسيحلّل السوق داخليًا ويرد عليك بخلاصة قابلة للتنفيذ.</p></div>
+      <div class="grid2">
+        <div class="card">
+          <h3 style="margin-bottom:10px">عندك فكرة قناة؟</h3>
+          <p style="color:var(--muted);margin:0 0 12px">اعرضها على مجلس الوكلاء من داخل المحادثة: تحليل سوق، وقراءة جمهور، ونقد صريح، وحكم نهائي بخطة تحسين.</p>
+          <button class="ghost-btn ask-agent" data-q="عندي فكرة قناة، ناقشها معايا وحاكِمها أمام مجلس الوكلاء">ناقش فكرتك مع الوكيل</button>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:10px">بتدور على فرصة؟</h3>
+          <p style="color:var(--muted);margin:0 0 12px">اطلب من الرادار ملخص فرص: تخصصات يقلّ فيها الازدحام مع طلب قائم — في صورة توصيات مختصرة، لا جداول أحجام.</p>
+          <button class="ghost-btn ask-agent" data-q="اكتشف لي فرص محتوى غير مستغلة ولخّص لي الأنسب">اطلب ملخص الفرص</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ================= RADAR ================= -->
+<main class="view" id="view-radar">
+  <div class="wrap">
+    <div class="page-head">
+      <h1>رادار الفجوات</h1>
+      <p>الرادار يحلّل البيانات داخليًا باستمرار، لكنه لا يعرضها لك خامًا. ما يصلك هو النتيجة: ملخصات فرص وتوصيات مختصرة تساعدك تختار ساحة فيها طلب بلا ازدحام.</p>
+    </div>
+    <div class="notice" style="margin:18px 0 26px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#d9a441" stroke-width="2"/><path d="M12 8v5m0 3.5v.5" stroke="#d9a441" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>ملخصات الفرص الفعلية تُبنى على سؤالك ومجالك وتظهر داخل المحادثة — ولا تُعرض فجوة فرصة مؤكدة دون إشارات طلب موثقة. المعروض أدناه مفاهيم الرادار المعتمدة وكيف تتحول إلى نتيجة تصل إليك.</span>
+    </div>
+    <div class="grid3">
+      <article class="card">
+        <h3 style="font-size:1.12rem;margin-bottom:8px">تخصصات أحادية القناة</h3>
+        <p style="color:var(--muted);margin:0">تخصصات يمثلها صانع واحد فقط. يكتشفها الرادار داخليًا ويحوّلها لتنبيه فرصة لمن يدخلها بجدية — دون نشر قوائم بها.</p>
+      </article>
+      <article class="card">
+        <h3 style="font-size:1.12rem;margin-bottom:8px">تخصصات مهددة</h3>
+        <p style="color:var(--muted);margin:0">تخصص أحادي بلا أي بديل معروف عبر المجالات الأخرى. يراقبه رادار الاندثار (رابط ميت، هبوط متابعين حاد، انحراف التخصص) ويبلّغك بالأثر على ترشيحاتك إن حدث.</p>
+      </article>
+      <article class="card">
+        <h3 style="font-size:1.12rem;margin-bottom:8px">ازدحام يحتاج زاوية ضيقة</h3>
+        <p style="color:var(--muted);margin:0">حين يزدحم تخصص، لا يكتفي الرادار بتحذيرك؛ يقترح الزوايا الأضيق داخل نفس اهتمامك حيث ما زالت هناك مساحة.</p>
+      </article>
+    </div>
+    <section class="block">
+      <div class="sec-head"><h2>كيف تصلك نتيجة الرادار؟</h2><p>ثلاث خطوات، وكلها من داخل المحادثة.</p></div>
+      <div class="steps" style="max-width:720px">
+        <div class="step"><span class="n">1</span><div><h3>حدّد اهتمامك</h3><p>اكتب للوكيل المجال أو الفكرة التي تفكر فيها — بلا حاجة لتصفح أي تصنيفات.</p></div></div>
+        <div class="step"><span class="n">2</span><div><h3>الرادار يحلّل داخليًا</h3><p>مقارنة الازدحام والندرة والطلب تتم على البيانات الداخلية، وتبقى تفاصيلها داخل النظام.</p></div></div>
+        <div class="step"><span class="n">3</span><div><h3>يصلك ملخص فرصة</h3><p>خلاصة قصيرة: أين الفرصة، ولماذا، وما أول خطوة مقترحة — مع إمكانية التعمق بسؤال متابعة.</p></div></div>
+      </div>
+      <button class="primary-btn ask-agent" data-q="اكتشف لي فرص محتوى غير مستغلة ولخّص لي الأنسب" style="margin-top:20px">اطلب ملخص فرص من الوكيل</button>
+    </section>
+  </div>
+</main>
+
+<!-- ================= DOSE ================= -->
+<main class="view" id="view-dose">
+  <div class="wrap">
+    <div class="page-head">
+      <h1>جرعتي المعرفية</h1>
+      <p>جرعة دورية بترشيحات يختارها الوكيل لك في المجالات التي تهمك، بمسار متدرج من المدخل إلى العمق.</p>
+    </div>
+    <div class="notice" style="margin:18px 0 26px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#d9a441" stroke-width="2"/><path d="M12 8v5m0 3.5v.5" stroke="#d9a441" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>الجرعات تُرسل عبر <strong>Telegram</strong> بجدولة خادمية حقيقية — اربط حسابك أولًا واضغط Start في البوت (البوت لا يبدأ محادثة خاصة). إنشاء الاشتراك يحتاج جلسة تسجيل دخول موثقة.</span>
+    </div>
+    <div class="grid2">
+      <form class="card" id="doseForm">
+        <h3 style="font-size:1.2rem;margin-bottom:16px">اضبط اشتراكك</h3>
+        <div class="field">
+          <label for="doseDomain">مجال اهتمامك الأساسي</label>
+          <select id="doseDomain"></select>
+          <p class="help">اختر موضوع اهتمامك فقط — اختيار القنوات نفسه مهمة الوكيل، وسيصلك في صورة توصيات.</p>
+        </div>
+        <div class="field">
+          <label>أيام الاستلام</label>
+          <div class="days" id="doseDays">
+            <button type="button" class="day-chip">السبت</button>
+            <button type="button" class="day-chip sel">الأحد</button>
+            <button type="button" class="day-chip">الاثنين</button>
+            <button type="button" class="day-chip">الثلاثاء</button>
+            <button type="button" class="day-chip">الأربعاء</button>
+            <button type="button" class="day-chip sel">الخميس</button>
+            <button type="button" class="day-chip">الجمعة</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="doseTime">ساعة الاستلام</label>
+          <input type="time" id="doseTime" value="09:00" />
+        </div>
+        <div class="field">
+          <label for="doseCount">عدد القنوات في الجرعة</label>
+          <select id="doseCount">
+            <option>3 قنوات — جرعة خفيفة</option>
+            <option selected>5 قنوات — جرعة متوازنة</option>
+            <option>8 قنوات — جرعة عميقة</option>
+          </select>
+          <p class="help">المسار دائمًا متدرج: مدخل ← متوسط ← عميق.</p>
+        </div>
+        <div class="field">
+          <label>ساعات الهدوء (اختياري)</label>
+          <div style="display:flex;gap:10px;align-items:center">
+            <input type="number" id="doseQuietStart" min="0" max="23" placeholder="من 23" aria-label="بداية الهدوء" />
+            <input type="number" id="doseQuietEnd" min="0" max="23" placeholder="إلى 7" aria-label="نهاية الهدوء" />
+          </div>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="doseWeeklySummary" /> ملخص أسبوعي (الأحد مساءً)</label>
+        </div>
+        <button type="submit" class="primary-btn">إنشاء الاشتراك</button>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+          <button type="button" class="ghost-btn" id="tgLinkBtn">اربط Telegram</button>
+          <button type="button" class="ghost-btn" id="tgTestBtn">رسالة اختبار</button>
+          <button type="button" class="ghost-btn" id="tgUnlinkBtn">فك الربط</button>
+        </div>
+        <p id="tgStatus" style="margin:12px 0 0;color:var(--muted);font-size:.9rem"></p>
+        <div id="subList" style="margin-top:10px"></div>
+        <p id="doseResult" style="margin:14px 0 0;color:var(--muted);display:none"></p>
+      </form>
+      <div class="card">
+        <h3 style="font-size:1.2rem;margin-bottom:12px">إزاي هتوصلك الجرعة؟</h3>
+        <div class="steps">
+          <div class="step"><span class="n">1</span><div><h3>تختار وتحدّد</h3><p>المجال والأيام والساعة — من هذه الصفحة.</p></div></div>
+          <div class="step"><span class="n">2</span><div><h3>الوكيل يجهّز</h3><p>اختيار داخلي من مصدر الوكيل الموثّق، مرتّب بقيمته المعرفية، مع إبراز الكنوز المخفية — ويصلك في صورة بطاقات توصية جاهزة.</p></div></div>
+          <div class="step"><span class="n">3</span><div><h3>تصلك على Telegram</h3><p>بجدولة خادمية في موعدك بتوقيت Africa/Cairo، مع ساعات هدوء وإيقاف مؤقت وإلغاء في أي وقت — من المنصة أو بأوامر البوت.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ================= ACCOUNT ================= -->
+<main class="view" id="view-account">
+  <div class="wrap">
+    <div class="page-head">
+      <h1>حساب المستخدم</h1>
+      <p>ملفك ونشاطك داخل مَنارة.</p>
+    </div>
+    <div class="notice" style="margin:18px 0 26px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#d9a441" stroke-width="2"/><path d="M12 8v5m0 3.5v.5" stroke="#d9a441" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>قاعدة البيانات والباك إند متصلان، وواجهة تسجيل الدخول هي الخطوة التالية — حتى تفعيلها، الحقول أدناه هيكل الواجهة فقط وأي بيانات تكتبها تبقى في الصفحة ولا تُحفظ.</span>
+    </div>
+    <div class="grid2">
+      <form class="card" id="accountForm">
+        <h3 style="font-size:1.2rem;margin-bottom:16px">البيانات الأساسية</h3>
+        <div class="field"><label for="accName">الاسم</label><input id="accName" type="text" placeholder="اسمك" /></div>
+        <div class="field"><label for="accEmail">البريد الإلكتروني</label><input id="accEmail" type="email" placeholder="name@example.com" /></div>
+        <div class="field">
+          <label for="accRole">أنا هنا بصفتي</label>
+          <select id="accRole">
+            <option>مستفيد / متعلم — وضع الاستكشاف والتعلم</option>
+            <option>صانع محتوى — وضع الاستوديو</option>
+            <option>الاثنان معًا</option>
+          </select>
+        </div>
+        <button type="submit" class="ghost-btn">حفظ (غير مفعّل بعد)</button>
+      </form>
+      <div class="card">
+        <h3 style="font-size:1.2rem;margin-bottom:12px">نشاطك</h3>
+        <p style="color:var(--muted);margin:0">محادثاتك وجرعاتك ومسارات تعلمك ستظهر هنا بعد ربط الحسابات. حاليًا، محادثاتك موجودة في جلسة المتصفح الحالية فقط داخل صفحة المحادثة.</p>
+        <button class="link-btn" data-nav="chat" style="margin-top:10px">اذهب إلى محادثات الجلسة ←</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ================= SETTINGS ================= -->
+<main class="view" id="view-settings">
+  <div class="wrap">
+    <div class="page-head">
+      <h1>إعدادات الحساب</h1>
+      <p>تفضيلات الواجهة والتجربة. هذه الإعدادات تجريبية داخل الصفحة وتسري على جلستك الحالية فقط.</p>
+    </div>
+    <div class="grid2" style="margin-top:18px">
+      <div class="card">
+        <h3 style="font-size:1.15rem;margin-bottom:6px">التجربة والمحادثة</h3>
+        <div class="switch-row"><div><strong>لغة الرد</strong><p>الفصحى المبسطة بدل العامية في ردود الوكيل (عند تفعيله)</p></div><label class="switch"><input type="checkbox" id="setFusha" /><span class="track"></span></label></div>
+        <div class="switch-row"><div><strong>إبراز الكنوز المخفية</strong><p>تقديم القنوات عالية القيمة قليلة الشهرة في الترشيحات</p></div><label class="switch"><input type="checkbox" id="setGems" checked /><span class="track"></span></label></div>
+        <div class="switch-row"><div><strong>تفكيك الدرجات دائمًا</strong><p>عرض عناصر مؤشر القيمة المعرفية مع كل ترشيح</p></div><label class="switch"><input type="checkbox" id="setBreakdown" checked /><span class="track"></span></label></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1.15rem;margin-bottom:6px">الإشعارات والجرعات</h3>
+        <div class="switch-row"><div><strong>تذكير الجرعة</strong><p>تنبيه داخل المنصة عند تجهيز جرعتك (الإرسال الخارجي غير مفعّل)</p></div><label class="switch"><input type="checkbox" id="setDoseReminder" /><span class="track"></span></label></div>
+        <div class="switch-row"><div><strong>تنبيهات رادار الاندثار</strong><p>إشعار عند تعليم قناة تتابعها «للتحقق»</p></div><label class="switch"><input type="checkbox" id="setRadarAlert" /><span class="track"></span></label></div>
+        <div class="field" style="margin-top:16px">
+          <label for="setLang">لغة الواجهة</label>
+          <select id="setLang"><option selected>العربية (الحالية)</option><option disabled>English — قادمة مستقبلًا</option></select>
+          <p class="help">الواجهة عربية RTL بالكامل الآن، والبنية جاهزة لدعم الإنجليزية لاحقًا.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ================= ADMIN (internal, restricted) ================= -->
+<main class="view" id="view-admin">
+  <div class="wrap">
+    <div class="page-head">
+      <h1>إدارة البيانات الداخلية</h1>
+      <p>واجهة منفصلة مخصصة لفريق مَنارة الداخلي فقط.</p>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <div class="admin-lock">
+        <div class="lock-icon" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2.5" stroke="#eec26a" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#1fc8b2" stroke-width="1.8"/><circle cx="12" cy="15" r="1.8" fill="#eec26a"/></svg>
+        </div>
+        <h2 style="font-size:1.35rem;margin-bottom:8px">وصول مقيّد — إدارة داخلية</h2>
+        <p style="color:var(--muted);margin:0 0 8px">إدارة مصدر بيانات الوكيل (التحقق، التحديث، مراجعة الجودة، ومتابعة رادار الاندثار) تتم من هذه الواجهة الداخلية المنفصلة، وهي <strong style="color:var(--text)">غير متاحة للمستخدم العادي</strong> ولا تعرض أي جزء من البيانات في الواجهة العامة.</p>
+        <p style="color:var(--muted);margin:0 0 20px">الدخول يتطلب حساب إدارة ومصادقة خلفية — غير مفعّلة في مرحلة الواجهة الأمامية الحالية، لذلك لا توجد أي أدوات إدارة أو بيانات معروضة هنا.</p>
+        <button class="ghost-btn" data-nav="home">عودة إلى المنصة</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <h4>مَنارة | MANARA AI</h4>
+        <p>وكيل ذكاء اصطناعي لاكتشاف المحتوى العربي على يوتيوب وتوجيه صنّاع المحتوى — اكتشف المعرفة. اصنع المحتوى. ابدأ من الفكرة.</p>
+      </div>
+      <div>
+        <h4>المنصة</h4>
+        <ul>
+          <li><button data-nav="chat">المحادثة</button></li>
+          <li><button data-nav="discover">نتائج ذكية</button></li>
+          <li><button data-nav="studio">استوديو صنّاع المحتوى</button></li>
+          <li><button data-nav="radar">رادار الفجوات</button></li>
+        </ul>
+      </div>
+      <div>
+        <h4>حسابك</h4>
+        <ul>
+          <li><button data-nav="dose">جرعتي</button></li>
+          <li><button data-nav="account">حساب المستخدم</button></li>
+          <li><button data-nav="settings">إعدادات الحساب</button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>مَنارة — وكيل اكتشاف المحتوى العربي. مصدر البيانات داخلي ولا يُعرض للمستخدمين.</span>
+      <span>الوكيل متصل بالباك إند — أرقام الحصر لقطات بتاريخ رصدها.</span>
+      <button data-nav="admin" style="background:none;border:0;color:var(--faint);cursor:pointer;font:inherit;font-size:.82rem;padding:0">دخول الإدارة الداخلية (مقيّد)</button>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  /* Interest topics for the dose preferences only — labels the user picks
+     for themselves. No counts, no channel data: the dataset itself is an
+     internal source and is never shipped to or rendered in this page. */
+  var TOPICS = [
+    "التكنولوجيا والبرمجة","التعليم المدرسي","الدين والروحانية",
+    "الإعلام والأخبار والسياسة","الصحة واللياقة والرياضة","تعليم اللغات",
+    "التاريخ والتراث","الأعمال والمال وريادة الأعمال","الثقافة والأدب والفنون",
+    "تطوير الذات وعلم النفس","الجريمة والغموض والتحقيقات","العلوم",
+    "السفر والسياحة","المجتمع والعمل الإنساني","الترفيه","الطبخ ونمط الحياة"
+  ];
+
+  /* ---------- Navigation ---------- */
+  var views = {};
+  document.querySelectorAll(".view").forEach(function(v){ views[v.id.replace("view-","")] = v; });
+  function go(name){
+    Object.keys(views).forEach(function(k){ views[k].classList.toggle("on", k===name); });
+    document.querySelectorAll("nav.main button").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-nav")===name); });
+    window.scrollTo({top:0});
+    if(name==="chat"){ var ci=document.getElementById("chatInput"); if(ci) ci.focus(); }
+  }
+  document.querySelectorAll("[data-nav]").forEach(function(el){
+    el.addEventListener("click", function(e){ e.preventDefault(); go(el.getAttribute("data-nav")); });
+  });
+
+  /* ---------- Toast ---------- */
+  var toastEl = document.getElementById("toast"), toastTimer=null;
+  function toast(msg){
+    toastEl.textContent = msg; toastEl.classList.add("show");
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){ toastEl.classList.remove("show"); },2600);
+  }
+
+  /* ---------- Ask-the-agent shortcuts ---------- */
+  var currentMode = "explore";
+  function setMode(mode){
+    currentMode = mode;
+    document.getElementById("modeExplore").classList.toggle("active", mode==="explore");
+    document.getElementById("modeStudio").classList.toggle("active", mode==="studio");
+  }
+  document.getElementById("modeExplore").addEventListener("click", function(){ setMode("explore"); });
+  document.getElementById("modeStudio").addEventListener("click", function(){ setMode("studio"); });
+  document.querySelectorAll(".ask-agent").forEach(function(b){
+    b.addEventListener("click", function(){
+      var q = b.getAttribute("data-q");
+      if(/فكرة|فرص|مجلس|قناة،/.test(q)) setMode("studio");
+      go("chat");
+      sendUserMessage(q);
+    });
+  });
+
+  /* Dose topic select (interest labels only, no data) */
+  var doseSel = document.getElementById("doseDomain");
+  TOPICS.forEach(function(t){
+    var o=document.createElement("option"); o.textContent = t; doseSel.appendChild(o);
+  });
+
+  /* ---------- Chat (session-only, in-memory) ---------- */
+  var msgsEl = document.getElementById("chatMsgs");
+  var emptyEl = document.getElementById("chatEmpty");
+  var convListEl = document.getElementById("convList");
+  var conversations = []; // {id, title, messages:[{role,text}]}
+  var activeId = null, convSeq = 0;
+
+  function activeConv(){
+    for(var i=0;i<conversations.length;i++) if(conversations[i].id===activeId) return conversations[i];
+    return null;
+  }
+  function renderConvList(){
+    convListEl.innerHTML = "";
+    if(!conversations.length){
+      var p=document.createElement("p"); p.style.cssText="color:var(--faint);font-size:.85rem;margin:0";
+      p.textContent="لا توجد محادثات بعد في هذه الجلسة."; convListEl.appendChild(p); return;
+    }
+    conversations.forEach(function(c){
+      var b=document.createElement("button"); b.type="button";
+      b.className="conv-item"+(c.id===activeId?" active":"");
+      b.textContent=c.title;
+      b.addEventListener("click", function(){ activeId=c.id; renderConvList(); renderMessages(); document.getElementById("chatSide").classList.remove("open"); });
+      convListEl.appendChild(b);
+    });
+  }
+  function addMsgEl(role, text){
+    if(emptyEl) emptyEl.style.display="none";
+    var wrap=document.createElement("div"); wrap.className="msg "+role;
+    var av=document.createElement("span"); av.className="avatar"; av.textContent = role==="user" ? "أنت" : "مَن";
+    var bub=document.createElement("div"); bub.className="bubble"; bub.textContent=text;
+    wrap.appendChild(av); wrap.appendChild(bub);
+    if(role==="bot"){
+      var tools=document.createElement("div"); tools.className="tools";
+      var copy=document.createElement("button"); copy.type="button"; copy.className="tool-btn"; copy.textContent="نسخ الإجابة";
+      copy.addEventListener("click", function(){
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(function(){ toast("اتنسخت الإجابة"); }, function(){ toast("تعذّر النسخ"); });
+        } else { toast("النسخ غير متاح في هذا المتصفح"); }
+      });
+      tools.appendChild(copy); bub.appendChild(tools);
+    }
+    msgsEl.appendChild(wrap);
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+    return bub;
+  }
+  function renderMessages(){
+    msgsEl.querySelectorAll(".msg").forEach(function(m){ m.remove(); });
+    var c = activeConv();
+    if(!c || !c.messages.length){ if(emptyEl) emptyEl.style.display="block"; return; }
+    if(emptyEl) emptyEl.style.display="none";
+    c.messages.forEach(function(m){ addMsgEl(m.role, m.text); });
+  }
+  function newConversation(firstText){
+    convSeq++;
+    var c = { id: convSeq, title: firstText ? (firstText.length>38 ? firstText.slice(0,38)+"…" : firstText) : "محادثة جديدة", messages: [] };
+    conversations.unshift(c); activeId = c.id; renderConvList(); renderMessages();
+    return c;
+  }
+  function escHtml(s){
+    return String(s||"").replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function fmtNum(n){ return (n===null||n===undefined) ? "—" : Number(n).toLocaleString("en-US"); }
+  function channelCardsHtml(channels){
+    if(!channels || !channels.length) return "";
+    return channels.map(function(c){
+      return '<div class="rec-mini"><strong>' + escHtml(c.name) + ' (م' + c.m + ')</strong>'
+        + '<span class="meta">' + escHtml(c.field) + ' / ' + escHtml(c.specialty)
+        + ' · المتابعون ' + fmtNum(c.followers) + ' (رصد ' + escHtml(c.obsDate || "بلا تاريخ") + ')'
+        + (c.score!==null && c.score!==undefined ? ' · المؤشر ' + c.score : '')
+        + (c.yt ? ' · <a href="' + escHtml(c.yt) + '" target="_blank" rel="noopener">رابط يوتيوب</a>' : '')
+        + '</span></div>';
+    }).join("");
+  }
+  function visualHtml(visual){
+    if(!visual) return "";
+    function bars(title, items, val, label){
+      if(!items || !items.length) return "";
+      var max = Math.max.apply(null, items.map(val).concat([1]));
+      return '<h4>' + escHtml(title) + '</h4>' + items.map(function(it){
+        var v = val(it) || 0;
+        return '<div class="bar-row"><span class="bar-label">' + escHtml(label(it)) + '</span>'
+          + '<span class="bar-track"><span style="width:' + Math.round(100*v/max) + '%"></span></span>'
+          + '<span class="bar-num">' + fmtNum(v) + '</span></div>';
+      }).join("");
+    }
+    var h = '<div class="visual-box"><h4>📈 تحليل بصري — ' + escHtml(visual.field||"")
+      + (visual.specialty ? ' / ' + escHtml(visual.specialty) : '') + '</h4>';
+    h += bars("قنوات كل تخصص في المجال", visual.specialties,
+      function(s){ return s.count; }, function(s){ return s.name; });
+    h += bars("متابعو أقرب المنافسين (لقطة الحصر)", visual.competitors,
+      function(c){ return c.followers||0; }, function(c){ return "م"+c.m+" "+c.name; });
+    h += bars("شرائح الجمهور المخدومة في المجال", visual.audience,
+      function(a){ return a.count; }, function(a){ return a.segment; });
+    return h + '</div>';
+  }
+  function authHeaders(){
+    var token = null;
+    try { token = localStorage.getItem("manara_access_token"); } catch(e){}
+    return token ? {"Authorization":"Bearer "+token} : {};
+  }
+  function sendUserMessage(text){
+    text = (text||"").trim(); if(!text) return;
+    var c = activeConv(); if(!c) c = newConversation(text);
+    if(c.messages.length===0){ c.title = text.length>38 ? text.slice(0,38)+"…" : text; renderConvList(); }
+    var prior = c.messages.slice(-12).map(function(m){
+      return { role: m.role==="bot" ? "assistant" : "user", text: m.text };
+    });
+    c.messages.push({role:"user", text:text});
+    addMsgEl("user", text);
+    var typingWrap=document.createElement("div"); typingWrap.className="msg bot";
+    typingWrap.innerHTML='<span class="avatar">مَن</span><div class="bubble"><span class="typing" aria-label="مَنارة تكتب الآن"><i></i><i></i><i></i></span></div>';
+    msgsEl.appendChild(typingWrap); msgsEl.scrollTop = msgsEl.scrollHeight;
+    var bubble = typingWrap.querySelector(".bubble");
+    var acc = "", meta = null, finished = false;
+    function finish(finalText, extraHtml){
+      if(finished) return; finished = true;
+      bubble.textContent = finalText;
+      if(extraHtml){
+        var extra = document.createElement("div");
+        extra.innerHTML = extraHtml;
+        bubble.appendChild(extra);
+      }
+      c.messages.push({role:"bot", text:finalText});
+      msgsEl.scrollTop = msgsEl.scrollHeight;
+    }
+    function handleEvent(event, data){
+      if(event==="meta"){ meta = data; }
+      else if(event==="status"){ if(!acc) bubble.textContent = data.text || "…"; }
+      else if(event==="delta"){
+        acc += data.text || "";
+        bubble.textContent = acc;
+        msgsEl.scrollTop = msgsEl.scrollHeight;
+      } else if(event==="done"){
+        finish(acc || "تمام.", channelCardsHtml(meta && meta.channels) + visualHtml(meta && meta.visual));
+        if(data.reviewNote) toast(data.reviewNote);
+      } else if(event==="error"){
+        var note = (data.error || "النموذج غير متاح الآن.")
+          + (data.channels && data.channels.length ? "" : "\n\nمفيش نتائج كافية في الحصر — العدد الموجود فعلًا 0 قناة.");
+        finish(note, channelCardsHtml(data.channels));
+      }
+    }
+    fetch("/api/chat", {
+      method: "POST",
+      headers: Object.assign({"Content-Type":"application/json"}, authHeaders()),
+      body: JSON.stringify({
+        message: text,
+        model: document.getElementById("modelSel").value,
+        mode: currentMode,
+        history: prior,
+        stream: true,
+        reviewWithGrok: document.getElementById("grokReview").checked
+      })
+    }).then(function(res){
+      if(!res.body || !res.body.getReader){
+        return res.json().then(function(j){
+          if(j.ok && j.reply) finish(j.reply, channelCardsHtml(j.channels) + visualHtml(j.visual));
+          else finish(j.error || "تعذّر الوصول للوكيل.", channelCardsHtml(j.channels));
+        });
+      }
+      var reader = res.body.getReader(), decoder = new TextDecoder(), buf = "";
+      function pump(){
+        return reader.read().then(function(r){
+          if(r.done){ if(!finished) finish(acc || "انقطع الاتصال بالوكيل قبل اكتمال الرد."); return; }
+          buf += decoder.decode(r.value, {stream:true});
+          var idx;
+          while((idx = buf.indexOf("\n\n")) !== -1){
+            var block = buf.slice(0, idx); buf = buf.slice(idx+2);
+            var event = "message", data = null;
+            block.split("\n").forEach(function(line){
+              if(line.indexOf("event:")===0) event = line.slice(6).trim();
+              else if(line.indexOf("data:")===0){
+                try { data = JSON.parse(line.slice(5).trim()); } catch(e){}
+              }
+            });
+            if(data) handleEvent(event, data);
+          }
+          return pump();
+        });
+      }
+      return pump();
+    }).catch(function(){
+      finish("تعذّر الوصول للوكيل — تأكد من اتصالك وحاول تاني. لم يتم اختلاق أي نتيجة.");
+    });
+  }
+  document.getElementById("chatForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var inp=document.getElementById("chatInput");
+    sendUserMessage(inp.value); inp.value=""; inp.style.height="auto";
+  });
+  var chatInput=document.getElementById("chatInput");
+  chatInput.addEventListener("input", function(){ chatInput.style.height="auto"; chatInput.style.height=Math.min(chatInput.scrollHeight,130)+"px"; });
+  chatInput.addEventListener("keydown", function(e){ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); document.getElementById("chatForm").requestSubmit(); } });
+  document.getElementById("newChatBtn").addEventListener("click", function(){
+    newConversation(""); document.getElementById("chatSide").classList.remove("open");
+  });
+  document.getElementById("sideToggle").addEventListener("click", function(){
+    document.getElementById("chatSide").classList.toggle("open");
+  });
+  renderConvList();
+
+  /* ---------- Hero -> chat ---------- */
+  document.getElementById("heroForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var v=document.getElementById("heroInput").value;
+    go("chat"); sendUserMessage(v || "إيه اللي حابب تكتشفه النهارده؟");
+  });
+  document.getElementById("heroChips").addEventListener("click", function(e){
+    var b=e.target.closest(".chip"); if(!b) return;
+    if(/فكرة|فرص/.test(b.textContent)) setMode("studio"); else setMode("explore");
+    go("chat"); sendUserMessage(b.textContent.trim());
+  });
+
+  /* ---------- Dose + Telegram (real backend) ---------- */
+  var DAY_INDEX = {"الأحد":0,"الاثنين":1,"الثلاثاء":2,"الأربعاء":3,"الخميس":4,"الجمعة":5,"السبت":6};
+  function apiCall(url, method, body){
+    return fetch(url, {
+      method: method || "GET",
+      headers: Object.assign({"Content-Type":"application/json"}, authHeaders()),
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function(r){ return r.json(); });
+  }
+  function tgNote(text){ var el=document.getElementById("tgStatus"); if(el) el.textContent=text; }
+  function refreshSubs(){
+    apiCall("/api/subscriptions").then(function(j){
+      var box=document.getElementById("subList"); if(!box) return;
+      if(!j.ok){ box.innerHTML=""; return; }
+      box.innerHTML = (j.subscriptions||[]).map(function(s){
+        var state = !s.is_active ? "ملغي"
+          : (s.paused_until && new Date(s.paused_until)>new Date()) ? "موقوف مؤقتًا" : "نشط";
+        return '<div class="sub-row"><span>' + escHtml(s.interest_text||"جرعة عامة")
+          + " — " + (s.frequency==="weekly" ? "أسبوعي" : "يومي")
+          + " " + escHtml(String(s.schedule_time||"09:00").slice(0,5))
+          + " (" + escHtml(s.timezone||"Africa/Cairo") + ") — " + state + '</span>'
+          + '<span><button type="button" class="tool-btn" data-sub="pause" data-id="'+escHtml(s.id)+'">إيقاف مؤقت</button> '
+          + '<button type="button" class="tool-btn" data-sub="resume" data-id="'+escHtml(s.id)+'">استئناف</button> '
+          + '<button type="button" class="tool-btn" data-sub="cancel" data-id="'+escHtml(s.id)+'">إلغاء</button></span></div>';
+      }).join("");
+      box.querySelectorAll("[data-sub]").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          apiCall("/api/subscriptions?action="+btn.getAttribute("data-sub"), "POST",
+            {id: btn.getAttribute("data-id")}).then(function(r){
+            tgNote(r.ok ? "تم — وهيوصلك تأكيد على Telegram لو حسابك مربوط."
+                        : "⚠️ " + (r.error || "فشل الإجراء"));
+            refreshSubs();
+          });
+        });
+      });
+    }).catch(function(){});
+  }
+  document.getElementById("doseDays").addEventListener("click", function(e){
+    var b=e.target.closest(".day-chip"); if(b) b.classList.toggle("sel");
+  });
+  document.getElementById("doseForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var days=[]; document.querySelectorAll("#doseDays .day-chip.sel").forEach(function(d){
+      days.push(DAY_INDEX[d.textContent.trim()]);
+    });
+    var hour = parseInt((document.getElementById("doseTime").value || "09:00").slice(0,2), 10);
+    var qs = document.getElementById("doseQuietStart").value;
+    var qe = document.getElementById("doseQuietEnd").value;
+    apiCall("/api/subscriptions", "POST", {
+      interestText: doseSel.value,
+      frequency: days.length===1 ? "weekly" : "daily",
+      daysOfWeek: days.length ? days : null,
+      hour: isNaN(hour) ? 9 : hour,
+      timezone: "Africa/Cairo",
+      quietStartHour: qs==="" ? null : parseInt(qs,10),
+      quietEndHour: qe==="" ? null : parseInt(qe,10),
+      weeklySummary: document.getElementById("doseWeeklySummary").checked
+    }).then(function(j){
+      var r=document.getElementById("doseResult");
+      r.style.display="block";
+      r.textContent = j.ok
+        ? "✅ تم إنشاء الاشتراك." + (j.note ? " " + j.note : " وهيوصلك تأكيد على Telegram.")
+        : "⚠️ " + (j.error || "فشل إنشاء الاشتراك");
+      refreshSubs();
+    }).catch(function(){ tgNote("⚠️ تعذّر الوصول للخادم."); });
+  });
+  document.getElementById("tgLinkBtn").addEventListener("click", function(){
+    apiCall("/api/telegram?action=link-code", "POST", {}).then(function(j){
+      if(!j.ok){ tgNote("⚠️ " + (j.error || "فشل إنشاء رمز الربط")); return; }
+      tgNote("رمز الربط: " + j.code + " — " + j.instructions);
+      window.open(j.botUrl, "_blank");
+    }).catch(function(){ tgNote("⚠️ تعذّر الوصول للخادم."); });
+  });
+  document.getElementById("tgTestBtn").addEventListener("click", function(){
+    apiCall("/api/telegram?action=test", "POST", {}).then(function(j){
+      tgNote(j.ok ? "🧪 اتبعتت رسالة اختبار — شوف Telegram." : "⚠️ " + (j.error || "فشل الإرسال"));
+    });
+  });
+  document.getElementById("tgUnlinkBtn").addEventListener("click", function(){
+    apiCall("/api/telegram?action=unlink", "POST", {}).then(function(j){
+      tgNote(j.ok ? "تم فك ربط Telegram." : "⚠️ " + (j.error || "فشل فك الربط"));
+    });
+  });
+  apiCall("/api/telegram?action=status").then(function(j){
+    if(j.ok && j.connection && j.connection.is_active){
+      tgNote("✅ Telegram مربوط" + (j.connection.telegram_username ? " (@"+j.connection.telegram_username+")" : "") + " — الجرعات هتوصلك حسب اشتراكك.");
+    } else if(j.ok && !j.configured){
+      tgNote("Telegram لسه مش مهيأ على الخادم (توكن البوت).");
+    }
+  }).catch(function(){});
+  refreshSubs();
+
+  /* ---------- Account form ---------- */
+  document.getElementById("accountForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    toast("الحفظ يُفعَّل مع واجهة تسجيل الدخول — قريبًا");
+  });
+
+  /* ---------- Settings (session-only feedback) ---------- */
+  ["setFusha","setGems","setBreakdown","setDoseReminder","setRadarAlert"].forEach(function(id){
+    var el=document.getElementById(id);
+    el.addEventListener("change", function(){ toast("اتحدّث الإعداد داخل جلستك الحالية فقط"); });
+  });
+})();
+</script>
 </body>
 </html>
