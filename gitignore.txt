@@ -1,0 +1,26 @@
+# أسرار — لا تُرفع أبدًا
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+service-account*.json
+
+# Vercel / Node
+.vercel
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# سجلات وملفات مؤقتة
+*.log
+.DS_Store
+Thumbs.db
+tmp/
+temp/
+
+# محررات
+.vscode/
+.idea/
+*.swp
