@@ -28,7 +28,12 @@ async function requireUser(req, res) {
 /* سرّ الـWebhook: من البيئة إن وُجد، وإلا يُشتق حتميًا من توكن البوت
    (لا يحتاج ضبطًا يدويًا، ولا يعرفه إلا الخادم وTelegram). */
 function webhookSecret() {
-  if (process.env.TELEGRAM_WEBHOOK_SECRET) return process.env.TELEGRAM_WEBHOOK_SECRET;
+  if (process.env.TELEGRAM_WEBHOOK_SECRET) {
+    /* Telegram يقبل في secret_token الحروف والأرقام و_ و- فقط (1–256)؛
+       أي قيمة مضبوطة يدويًا بغير ذلك تُنظَّف بدل أن يفشل تسجيل Webhook. */
+    var cleaned = String(process.env.TELEGRAM_WEBHOOK_SECRET).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 256);
+    if (cleaned) return cleaned;
+  }
   var token = process.env.TELEGRAM_BOT_TOKEN || "";
   return token ? S.sha256("manara-tg-webhook:" + token) : null;
 }
